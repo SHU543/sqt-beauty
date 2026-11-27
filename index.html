@@ -1,418 +1,470 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="no-js">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>舒庆涛 · 作品集 | VR 开发 / 三维交互</title>
-<meta name="description" content="舒庆涛的作品集：Unreal Engine VR 交互开发、三维资产制作、UI 视觉系统、影像与平面设计。">
-<link rel="stylesheet" href="css/style.css">
+<title>舒庆涛 · 长明 | 一个人做完的游戏，点开就能玩</title>
+<meta name="description" content="《长明：守灯廿一夜》：一个人 + AI 智能体完成的竖屏单文件游戏。玩法、数值、代码美术、四端打包与上架物料的一条产线，网页内可直接试玩。">
+<meta name="theme-color" content="#0d0f11">
+<meta property="og:type" content="website">
+<meta property="og:title" content="长明：守灯廿一夜 — 一个人做完的游戏">
+<meta property="og:description" content="一人 + AI 智能体，从玩法定型到上架物料的一条产线。网页内可直接试玩。">
+<meta property="og:image" content="assets/img/changming-cover-16x9.webp">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/portfolio.css">
+<script>document.documentElement.classList.remove('no-js');</script>
 </head>
-<body>
-<div class="grid-bg" aria-hidden="true"></div>
+<body class="night">
 
-<header class="topbar">
-  <a class="brand" href="#top"><span class="brand-mark">SQ</span><span>舒庆涛</span></a>
-  <nav class="nav">
-    <a href="#vr">VR / 引擎</a>
-    <a href="#ui">UI 视觉</a>
-    <a href="#3d">三维</a>
-    <a href="#film">影像</a>
-    <a href="#motion">动效</a>
-    <a href="#graphic">平面</a>
-    <a href="#web">网页</a>
-    <a href="#skills">技能</a>
-  </nav>
-  <a class="nav-cta" href="#contact">联系我</a>
+<header class="site-nav">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">SQ</span>
+      <span>舒庆涛</span>
+    </a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#changming">长明</a>
+      <a href="#play">玩法</a>
+      <a href="#tech">技术</a>
+      <a href="#ship">发布</a>
+      <a href="#contact">联系</a>
+    </nav>
+    <a class="btn btn-line btn-sm" href="resume.html">简历</a>
+  </div>
 </header>
 
-<section class="hero" id="top">
-  <div class="hero-inner">
-    <p class="eyebrow">虚拟现实技术应用 · 24 级虚拟四班 · 20242099</p>
-    <h1>舒庆涛</h1>
-    <p class="hero-sub">VR 交互开发 / 三维资产制作</p>
-    <p class="hero-desc">
-      用 Unreal Engine 蓝图把消防疏散流程做成可运行的 VR 演练系统，用 3ds Max 与 PBR 流程交付场景资产，
-      并把界面、动效、影像与平面包装成一套能直接交付的视觉语言。
-    </p>
-    <div class="hero-tags">
-      <span>Unreal Engine 5</span><span>Blueprint</span><span>Unity · C#</span>
-      <span>3ds Max</span><span>Substance Painter</span><span>Photoshop</span>
-      <span>After Effects</span><span>DaVinci Resolve</span>
+<main id="top">
+
+  <!-- ========== Hero ========== -->
+  <section class="hero">
+    <div class="hero-night" aria-hidden="true">
+      <span class="hero-lamp"></span>
+      <span class="hero-ridge back"></span>
+      <span class="hero-ridge front"></span>
     </div>
-    <div class="hero-actions">
-      <a class="btn primary" href="#vr">查看作品</a>
-      <a class="btn ghost" href="#contact">联系方式</a>
+
+    <div class="wrap hero-inner">
+      <p class="eyebrow">AI-NATIVE GAME DEVELOPMENT · ONE PERSON</p>
+      <h1>一个人，<br>做完一盏灯</h1>
+      <p class="lead hero-lead">一人 + AI 智能体，从玩法定型到商店物料的一条产线。
+        灯在山心，山外是妖——竖屏单文件游戏《长明：守灯廿一夜》，点开就能玩。</p>
+
+      <div class="hero-cta">
+        <a class="btn btn-solid" href="play/changming.html" target="_blank" rel="noopener">立即试玩</a>
+        <a class="btn btn-line" href="resume.html">看简历</a>
+      </div>
+
+      <dl class="metrics">
+        <div>
+          <dt>一人</dt>
+          <dd>独立开发：玩法 · 数值 · 代码美术 · 打包 · 上架物料</dd>
+        </div>
+        <div>
+          <dt>3,869<small>行</small></dt>
+          <dd>游戏逻辑，单文件、无框架</dd>
+        </div>
+        <div>
+          <dt>0<small>张</small></dt>
+          <dd>外部图片，画面全部代码画</dd>
+        </div>
+        <div>
+          <dt>44<small>KB</small></dt>
+          <dd>Web 首包（gzip），断网可玩</dd>
+        </div>
+        <div>
+          <dt>四端</dt>
+          <dd>Web / Android / 微信小游戏 / TapTap 物料</dd>
+        </div>
+      </dl>
     </div>
-  </div>
-  <div class="hero-stats">
-    <div><b>24</b><span>精选作品</span></div>
-    <div><b>8</b><span>能力板块</span></div>
-    <div><b>429</b><span>uasset 资产</span></div>
-  </div>
-</section>
+  </section>
 
-<main>
-<section class="group" id="vr">
-  <header class="group-head">
-    <span class="group-no">01</span>
-    <h2>VR 与引擎交互</h2>
-    <p>能跑、有交互闭环、有测试记录的两个项目</p>
-  </header>
-  <div class="works">
-    <article class="work feature" data-images="assets/img/vr-fireescape-cover.jpg,assets/img/vr-fireescape-1.jpg,assets/img/vr-fireescape-2.jpg">
-      <div class="work-media"><img src="assets/img/vr-fireescape-cover.jpg" alt="校园实训楼火灾逃生虚拟漫游系统"></div>
-      <div class="work-body">
-        <p class="work-meta">Unreal Engine 5.8.2 · 纯蓝图</p>
-        <h3>校园实训楼火灾逃生虚拟漫游系统</h3>
-        <p class="work-desc">五步疏散交互闭环：火灾报警 → 灭火 → 断电关门 → 低姿穿越浓烟 → 集合点签到，配 120 秒限时与评分结算。工程 429 个 uasset / 19 个 umap，打包 exe 本地实测可启动运行。</p>
-        <ul class="tags"><li>Blueprint</li><li>Enhanced Input</li><li>UMG</li><li>状态机</li><li>性能优化</li></ul>
-        <p class="work-note">小组项目 · 担任交互开发工程师</p>
+  <!-- ========== 01 主作品 ========== -->
+  <section class="section" id="changming">
+    <div class="wrap">
+      <div class="section-head" data-in>
+        <span class="no">01 / 主作品</span>
+        <h2>长明：守灯廿一夜</h2>
+        <p>一盏灯，五座域，二十一夜。白天只有三个时辰，入夜只够守一座域。</p>
       </div>
-    </article>
-    <article class="work" data-images="assets/img/unity-menu.png,assets/img/unity-hud.png">
-      <div class="work-media"><img src="assets/img/unity-menu.png" alt="森林寻踪游戏"></div>
-      <div class="work-body">
-        <p class="work-meta">Unity 2021.3 · C#</p>
-        <h3>《森林寻踪》三关横版小游戏</h3>
-        <p class="work-desc">8 个场景串联完整流程：主菜单 → 关卡选择（解锁与星级）→ 暂停 → 胜负结算 → 设置。87 个 C# 脚本中约 60 个自制，PlayerPrefs 实现存档与星级；自研 LevelBuilder 编辑器工具一键生成关卡。</p>
-        <ul class="tags"><li>Unity</li><li>C#</li><li>2D 平台跳跃</li><li>UI Flow</li><li>存档系统</li></ul>
-      </div>
-    </article>
-  </div>
-</section>
 
-<section class="group" id="ui">
-  <header class="group-head">
-    <span class="group-no">02</span>
-    <h2>UI / 视觉系统</h2>
-    <p>界面不只是画图，是可交付的规范</p>
-  </header>
-  <div class="works">
-    <article class="work feature" data-images="assets/img/vr-hud-cover.jpg,assets/img/vr-hud-1.jpg,assets/img/vr-hud-2.jpg,assets/img/vr-hud-3.jpg">
-      <div class="work-media"><img src="assets/img/vr-hud-cover.jpg" alt="VR 消防演练 HUD 系统"></div>
-      <div class="work-body">
-        <p class="work-meta">3840 × 2160 · 5 套界面</p>
-        <h3>VR 消防演练 HUD / UI 视觉系统</h3>
-        <p class="work-desc">主菜单、暂停设置、HUD、危险告警层、结算错题解析五个界面共用一套色板与网格：深蓝黑底 + 青霓虹 + 红/绿状态色。HUD 含烟雾分层示意图、生理监测（心率 / 血氧）、小地图与倒计时；结算页做「违规操作 vs 标准规程」逐条对照并引用消防规范条款。</p>
-        <ul class="tags"><li>UI/UX</li><li>信息可视化</li><li>9-slice</li><li>状态设计</li></ul>
-      </div>
-    </article>
-    <article class="work" data-images="assets/img/ui-icons-cover.jpg">
-      <div class="work-media"><img src="assets/img/ui-icons-cover.jpg" alt="UI 图标与切图交付包"></div>
-      <div class="work-body">
-        <p class="work-meta">12 枚图标 + 40 张切片</p>
-        <h3>UI 图标系统与切图交付包</h3>
-        <p class="work-desc">消火栓、烟感、安全出口、集合点、低姿蹲伏等 12 枚消防功能线稿图标，线宽统一。交付命名规范到 9s 标记、尺寸后缀与状态后缀，可直接被程序端引用。</p>
-        <ul class="tags"><li>图标设计</li><li>切图规范</li><li>交付流程</li></ul>
-      </div>
-    </article>
-    <article class="work" data-images="assets/img/ui-motion.webp">
-      <div class="work-media"><img src="assets/img/ui-motion.webp" alt="UI 动效 30 条"></div>
-      <div class="work-body">
-        <p class="work-meta">30 条动效序列</p>
-        <h3>UI 动效序列 30 条</h3>
-        <p class="work-desc">弹窗过冲、告警抖动、数值滚动、雷达扫描、心跳曲线、烟雾漂移……覆盖反馈、警示、氛围三类微交互，每条单独命名并汇总成联系表，方便程序端逐个接入。</p>
-        <ul class="tags"><li>动效设计</li><li>微交互</li><li>After Effects</li></ul>
-      </div>
-    </article>
-  </div>
-</section>
+      <div class="work">
+        <div class="work-media" data-in>
+          <div class="phone-bar"><span>CHANGMING · 720 × 1280</span><span>PLAYABLE</span></div>
+          <p class="muted phone-tip">手机可全屏竖屏游玩</p>
+          <div class="phone">
+            <iframe src="play/changming.html" loading="lazy" title="长明：守灯廿一夜 可玩版"></iframe>
+          </div>
+          <div class="phone-links">
+            <a class="btn btn-sm btn-line" href="play/changming.html" target="_blank" rel="noopener">全屏试玩</a>
+            <a class="btn btn-sm btn-line" href="play/changming.html" target="_blank" rel="noopener">新窗口打开</a>
+          </div>
+        </div>
 
-<section class="group" id="3d">
-  <header class="group-head">
-    <span class="group-no">03</span>
-    <h2>三维资产</h2>
-    <p>低模、高模、UV 三套并行的工作流</p>
-  </header>
-  <div class="works">
-    <article class="work" data-images="assets/img/char-cover.jpg,assets/img/char-ref.jpg">
-      <div class="work-media"><img src="assets/img/char-cover.jpg" alt="低模角色建模三视图"></div>
-      <div class="work-body">
-        <p class="work-meta">Blender · 低模角色</p>
-        <h3>低模角色建模与三视图</h3>
-        <p class="work-desc">从灰模素体改出带束发、披风与唐刀的低模角色，控制面数并保持剪影清晰，输出正 / 侧 / 背三视图，可直接用于后续绑定与贴图。</p>
-        <ul class="tags"><li>Blender</li><li>低模</li><li>拓扑控制</li><li>三视图</li></ul>
-      </div>
-    </article>
-    <article class="work" data-images="assets/img/max-props-cover.jpg,assets/img/max-ref.jpg">
-      <div class="work-media"><img src="assets/img/max-props-cover.jpg" alt="硬表面道具建模"></div>
-      <div class="work-body">
-        <p class="work-meta">3ds Max · 14 个源文件</p>
-        <h3>硬表面道具建模组</h3>
-        <p class="work-desc">宝箱、地灯、木桌、桌椅、房屋等 14 个 .max 道具，同一批同时交付低模、高模与拆 UV 三套版本，含法线贴图烘焙与配色变体，按引擎面数与贴图规格控制开销。</p>
-        <ul class="tags"><li>3ds Max</li><li>低/高模</li><li>UV 拆分</li><li>法线烘焙</li></ul>
-      </div>
-    </article>
-  </div>
-</section>
+        <div class="work-text" data-in>
+          <p class="work-kicker">你是守灯的道士。灯在山心，山外是妖。</p>
+          <p>白天三个时辰，三件事只能挑一件做：<strong>静坐养气</strong>（修 +，药 -1，妖气 +1）、
+            <strong>炼丹成符</strong>（药 -2，符 +1）、<strong>出域采药</strong>（药 +3，妖气 -1，但可能带伤回山）。</p>
+          <p>入夜，你只够守一座域。没守的域妖气涨一分，<strong>满四就陷落成灰</strong>——灰域每夜反啃长明灯的灯油，
+            还给山里多放妖魔。守一夜能把它打回来，也可以主动弃域，把灯里的东西拆走，从此少一处粮。</p>
 
-<section class="group" id="film">
-  <header class="group-head">
-    <span class="group-no">04</span>
-    <h2>影像创作</h2>
-    <p>从拍摄、剪辑、调色到特效合成的完整链路</p>
-  </header>
-  <div class="works">
-    <article class="work" data-images="assets/img/ae-film-cover.jpg" data-video="assets/video/ae-film.mp4">
-      <div class="work-media"><img src="assets/img/ae-film-cover.jpg" alt="AE 期末短片"></div>
-      <div class="work-body">
-        <p class="work-meta">301s · 1920×1080 · After Effects</p>
-        <h3>《期末成品》真人武打短片</h3>
-        <p class="work-desc">真人实拍结合 AE 特效：雷电放电、人物悬空、冲击光效，配合武打动作节奏完成整段叙事。担任导演与主摄影师（见片尾演职员表）。</p>
-        <ul class="tags"><li>导演</li><li>摄影</li><li>AE 合成</li><li>特效</li></ul>
-      </div>
-    </article>
-    <article class="work" data-images="assets/img/shiting-cover.jpg" data-video="assets/video/shiting.mp4">
-      <div class="work-media"><img src="assets/img/shiting-cover.jpg" alt="视听语言期末短剧"></div>
-      <div class="work-body">
-        <p class="work-meta">332s · 4K</p>
-        <h3>视听语言期末短剧</h3>
-        <p class="work-desc">自编自演的校园题材短剧，为角色设计了出场介绍卡与中文字幕包装，在有限条件下练习了分镜、场面调度与节奏剪辑。团队合作完成。</p>
-        <ul class="tags"><li>编导</li><li>分镜</li><li>字幕包装</li></ul>
-      </div>
-    </article>
-    <article class="work" data-images="assets/img/chenmo-poster.jpg,assets/img/chenmo-1.jpg" data-video="assets/video/chenmo.mp4">
-      <div class="work-media"><img src="assets/img/chenmo-poster.jpg" alt="沉默难鸣"></div>
-      <div class="work-body">
-        <p class="work-meta">286s · 4K · 团队作品</p>
-        <h3>《沉默难鸣》心理题材短片</h3>
-        <p class="work-desc">心理科普主题短片，参与拍摄与演出。此处仅展示本人参与的部分，作品版权归团队所有。</p>
-        <ul class="tags"><li>参与演出</li><li>校园实拍</li></ul>
-        <p class="work-note">团队作品 · 标注参与身份</p>
-      </div>
-    </article>
-    <article class="work" data-images="assets/img/color-cover.jpg,assets/img/color-1.jpg,assets/img/color-2.jpg">
-      <div class="work-media"><img src="assets/img/color-cover.jpg" alt="达芬奇调色"></div>
-      <div class="work-body">
-        <p class="work-meta">DaVinci Resolve · 3 组交付片段</p>
-        <h3>达芬奇调色练习组</h3>
-        <p class="work-desc">一级校色与二级调色练习：天空分离、肤色统一、局部去痘与光比重塑，每组都保留了「调前 / 调后」对照。</p>
-        <ul class="tags"><li>一级校色</li><li>二级调色</li><li>节点流程</li></ul>
-      </div>
-    </article>
-  </div>
-</section>
+          <h3 class="sub-h">五域各产一样</h3>
+          <ul class="domain-list">
+            <li><b>药圃</b><span>每夜得药 2</span></li>
+            <li><b>丹房</b><span>每夜得符 1</span></li>
+            <li><b>剑冢</b><span>斩力加三成</span></li>
+            <li><b>山门</b><span>每夜得油 4</span></li>
+            <li><b>祭坛</b><span>每夜长修 3</span></li>
+          </ul>
 
-<section class="group" id="motion">
-  <header class="group-head">
-    <span class="group-no">05</span>
-    <h2>动态设计</h2>
-    <p>Logo 演绎、图形动画与文字动效（卡片内直接播放）</p>
-  </header>
-  <div class="works">
-    <article class="work" data-images="assets/img/logo-cover.jpg" data-loop="assets/video/logo.mp4" data-video="assets/video/logo.mp4">
-      <div class="work-media"><img src="assets/img/logo-cover.jpg" alt="校徽 logo 动画"></div>
-      <div class="work-body">
-        <p class="work-meta">7.5s · 4K 渲染</p>
-        <h3>校徽 Logo 演绎动画</h3>
-        <p class="work-desc">从校园鸟瞰推进到校徽线框构建，再收束为完整徽标；用遮罩与路径动画控制每一次生长节奏，输出 4K 成片。</p>
-        <ul class="tags"><li>After Effects</li><li>路径动画</li><li>遮罩</li><li>4K</li></ul>
-      </div>
-    </article>
-    <article class="work" data-images="assets/img/avatar-cover.jpg" data-loop="assets/video/avatar.mp4" data-video="assets/video/avatar.mp4">
-      <div class="work-media"><img src="assets/img/avatar-cover.jpg" alt="头像 logo 动画"></div>
-      <div class="work-body">
-        <p class="work-meta">10s · 4K 渲染</p>
-        <h3>社交头像 Logo 动效</h3>
-        <p class="work-desc">为头像场景做的循环动效，光感和粒子在徽标内部流动，可直接作为头像或加载动画使用。</p>
-        <ul class="tags"><li>After Effects</li><li>粒子</li><li>循环动效</li></ul>
-      </div>
-    </article>
-    <article class="work" data-images="assets/img/modal-cover.jpg" data-loop="assets/video/modal.mp4" data-video="assets/video/modal.mp4">
-      <div class="work-media"><img src="assets/img/modal-cover.jpg" alt="文字消散动效"></div>
-      <div class="work-body">
-        <p class="work-meta">文字动效</p>
-        <h3>文字消散与重组</h3>
-        <p class="work-desc">用碎片化粒子打散文字再重新聚合，做了多种消散方向与缓动曲线，可作为片头字幕模板复用。</p>
-        <ul class="tags"><li>文字动效</li><li>粒子</li><li>模板化</li></ul>
-      </div>
-    </article>
-    <article class="work" data-images="assets/img/shortcuts-cover.jpg" data-loop="assets/video/shortcuts.mp4" data-video="assets/video/shortcuts.mp4">
-      <div class="work-media"><img src="assets/img/shortcuts-cover.jpg" alt="SHORTCUTS 图形动画"></div>
-      <div class="work-body">
-        <p class="work-meta">48.6s · 图形动画</p>
-        <h3>SHORTCUTS 键盘图形动画</h3>
-        <p class="work-desc">整支短片围绕键帽展开：按键弹出、组合、弹跳、复位，用纯图形与节奏推进完成一次「快捷键」的视觉解释。</p>
-        <ul class="tags"><li>图形动画</li><li>节奏剪辑</li><li>2D Motion</li></ul>
-      </div>
-    </article>
-  </div>
-</section>
+          <p>山外妖气攒到三，当夜就有夜袭；憋得越久，来的越凶。<strong>灯油是命</strong>：
+            撑满二十一夜、油不为零，就算守住。单局约十分钟，无存档、无内购、无广告。</p>
 
-<section class="group" id="graphic">
-  <header class="group-head">
-    <span class="group-no">06</span>
-    <h2>平面设计</h2>
-    <p>创意海报、长页排版、包装结构与杂志版式</p>
-  </header>
-  <div class="works">
-    <article class="work feature portrait" data-images="assets/img/fucai-cover.jpg,assets/img/fucai-1.jpg,assets/img/fucai-2.jpg">
-      <div class="work-media"><img src="assets/img/fucai-cover.jpg" alt="中国福利彩票公益广告"></div>
-      <div class="work-body">
-        <p class="work-meta">3 张系列 · 1086×1448</p>
-        <h3>中国福利彩票「每一次刮开，都是爱的传递」</h3>
-        <p class="work-desc">把刮刮卡的银涂层刮开，露出「福」字笔画里的公益微缩场景——扶老、助残、济困。三张同版式同文案，构成完整系列。</p>
-        <ul class="tags"><li>广告创意</li><li>系列设计</li><li>文案</li></ul>
-      </div>
-    </article>
-    <article class="work" data-images="assets/img/xiaomi-cover.jpg">
-      <div class="work-media"><img src="assets/img/xiaomi-cover.jpg" alt="小米官网长页"></div>
-      <div class="work-body">
-        <p class="work-meta">1460 × 14999 · 长页</p>
-        <h3>小米 17 Pro 官网长页</h3>
-        <p class="work-desc">完整复刻官网信息架构：工具条 → 分类导航 → 产品子导航 → 主视觉 → 卖点四宫格 → 包装清单 → 法务说明 → 六列页脚。深色主题与字体层级严格对齐。</p>
-        <ul class="tags"><li>网页长页</li><li>信息架构</li><li>排版</li></ul>
-        <p class="work-note">排版复刻练习，非原创设计</p>
-      </div>
-    </article>
-    <article class="work" data-images="assets/img/wupan-cover.jpg">
-      <div class="work-media"><img src="assets/img/wupan-cover.jpg" alt="误判日历海报"></div>
-      <div class="work-body">
-        <p class="work-meta">988 × 1440 · 海报</p>
-        <h3>「误判」主题日历海报</h3>
-        <p class="work-desc">用撕纸分层把三张眼部特写串成一条视觉动线，竖排文案沿撕边排布，「误判」大字压在日历格上。</p>
-        <ul class="tags"><li>版式设计</li><li>拼贴</li><li>概念海报</li></ul>
-      </div>
-    </article>
-    <article class="work" data-images="assets/img/yali-cover.jpg">
-      <div class="work-media"><img src="assets/img/yali-cover.jpg" alt="超现实拼贴海报"></div>
-      <div class="work-body">
-        <p class="work-meta">1417 × 1890 · 海报</p>
-        <h3>超现实拼贴海报</h3>
-        <p class="work-desc">海岛像一只靴子浮在星海之上，海面之下是珊瑚与鱼群，宇航员穿行其间。用多层蒙版把海面、星空、珊瑚、动物拼成一个首尾相接的超现实世界。</p>
-        <ul class="tags"><li>创意合成</li><li>蒙版</li><li>超现实拼贴</li></ul>
-        <p class="work-note">原稿带姓名水印，正式展示前需重导</p>
-      </div>
-    </article>
-    <article class="work" data-images="assets/img/tea-cover.jpg">
-      <div class="work-media"><img src="assets/img/tea-cover.jpg" alt="龙井茶包装"></div>
-      <div class="work-body">
-        <p class="work-meta">包装设计 · 3543×2029</p>
-        <h3>龙井茶包装设计</h3>
-        <p class="work-desc">白底竹叶配书法「龙井茶」与红印章，正面与侧面立体展示，标注净含量与盒型尺寸，走完一套包装语言。</p>
-        <ul class="tags"><li>包装设计</li><li>盒型</li><li>字体排印</li></ul>
-      </div>
-    </article>
-    <article class="work" data-images="assets/img/pear-cover.jpg">
-      <div class="work-media"><img src="assets/img/pear-cover.jpg" alt="梨包装刀模"></div>
-      <div class="work-body">
-        <p class="work-meta">结构设计 · 刀模展开</p>
-        <h3>梨包装结构与文案</h3>
-        <p class="work-desc">真实刀模展开图与毫米级尺寸标注，含顶部、侧面结构；以「梨不开你」的谐音做文案切入点。</p>
-        <ul class="tags"><li>刀模结构</li><li>展开图</li><li>文案</li></ul>
-      </div>
-    </article>
-    <article class="work" data-images="assets/img/mag-cover.jpg">
-      <div class="work-media"><img src="assets/img/mag-cover.jpg" alt="游戏杂志封面"></div>
-      <div class="work-body">
-        <p class="work-meta">杂志封面 · 3076×2480</p>
-        <h3>游戏杂志封面版式</h3>
-        <p class="work-desc">三栏栏格、主视觉大字、条形码、栏目导读与封面文案层级齐全，练习的是杂志封面那套信息组织方式。</p>
-        <ul class="tags"><li>杂志版式</li><li>栏格</li><li>信息层级</li></ul>
-      </div>
-    </article>
-    <article class="work" data-images="assets/img/dongzhi-cover.jpg">
-      <div class="work-media"><img src="assets/img/dongzhi-cover.jpg" alt="冬至节气海报"></div>
-      <div class="work-body">
-        <p class="work-meta">节气海报 · 2450×3518</p>
-        <h3>冬至饺子节气海报</h3>
-        <p class="work-desc">黑底配白描饺子轮廓，与实拍饺子做图文对照，竖排「冬至」加节气释义，是节气海报里比较完整的一套思路。</p>
-        <ul class="tags"><li>节气海报</li><li>白描</li><li>图文对照</li></ul>
-      </div>
-    </article>
-  </div>
-</section>
+          <ul class="tags">
+            <li>竖屏单文件</li>
+            <li>资源循环</li>
+            <li>塔防 / 生存</li>
+            <li>水墨 · 禅意</li>
+            <li>键鼠 + 触屏</li>
+            <li>免费无内购</li>
+          </ul>
 
-<section class="group" id="web">
-  <header class="group-head">
-    <span class="group-no">07</span>
-    <h2>网页前端</h2>
-    <p>不借助框架，从零搭一个多页站点</p>
-  </header>
-  <div class="works">
-    <article class="work" data-images="assets/img/site-cover.jpg">
-      <div class="work-media"><img src="assets/img/site-cover.jpg" alt="赛博朋克个人官网"></div>
-      <div class="work-body">
-        <p class="work-meta">原生 HTML / CSS / JS</p>
-        <h3>赛博朋克个人官网</h3>
-        <p class="work-desc">首页、登录、注册、找回密码、新闻列表、新闻详情、作品集、作品详情共 8 个页面。localStorage 模拟会员与新闻数据，界面含霓虹发光、故障艺术、CRT 扫描线与视差滚动，并附 README 与 SPEC 规范文档。</p>
-        <ul class="tags"><li>HTML/CSS/JS</li><li>响应式</li><li>交互特效</li><li>规范文档</li></ul>
+          <div class="shots">
+            <button type="button" class="shot" data-shot="assets/img/changming-day.webp" aria-label="放大：白天五域全景">
+              <img src="assets/img/changming-day.webp" loading="lazy" width="720" height="1280" alt="长明 白天界面：山心五座域分布在地图上，三时辰操作按钮在下方">
+            </button>
+            <button type="button" class="shot" data-shot="assets/img/changming-night.webp" aria-label="放大：夜间守域战斗">
+              <img src="assets/img/changming-night.webp" loading="lazy" width="720" height="1280" alt="长明 夜间画面：灯火照出的光域内妖魔逼近，守灯道士持剑">
+            </button>
+            <button type="button" class="shot" data-shot="assets/img/changming-night2.webp" aria-label="放大：妖气累积后的夜战">
+              <img src="assets/img/changming-night2.webp" loading="lazy" width="720" height="1280" alt="长明 夜战画面：妖气累积后更多妖魔围向灯火">
+            </button>
+          </div>
+          <p class="muted small-note">点截图放大，Esc 关闭。</p>
+        </div>
       </div>
-    </article>
-  </div>
-</section>
-
-<section class="group" id="skills">
-  <header class="group-head">
-    <span class="group-no">08</span>
-    <h2>技能与荣誉</h2>
-    <p>工具链、证书与获奖</p>
-  </header>
-
-  <div class="skill-grid">
-    <div class="skill-card">
-      <h3>引擎与开发</h3>
-      <ul>
-        <li><span>Unreal Engine 5</span><em>蓝图 / UMG / Enhanced Input / 性能优化</em></li>
-        <li><span>Unity</span><em>C# / 2D 与 3D / UI Flow / 编辑器扩展</em></li>
-      </ul>
     </div>
-    <div class="skill-card">
-      <h3>三维资产</h3>
-      <ul>
-        <li><span>3ds Max</span><em>低模 / 高模 / UV 拆分 / 硬表面</em></li>
-        <li><span>Blender</span><em>低模角色 / 场景搭建 / 三视图输出</em></li>
-        <li><span>Substance Painter</span><em>PBR 材质绘制</em></li>
-      </ul>
-    </div>
-    <div class="skill-card">
-      <h3>视觉与影像</h3>
-      <ul>
-        <li><span>Photoshop</span><em>海报 / 包装 / UI / 合成</em></li>
-        <li><span>After Effects</span><em>特效合成 / 动态设计 / Logo 演绎</em></li>
-        <li><span>Premiere / 剪映</span><em>剪辑与节奏</em></li>
-        <li><span>DaVinci Resolve</span><em>一级校色 / 二级调色</em></li>
-      </ul>
-    </div>
-  </div>
+  </section>
 
-  <div class="honor-row">
-    <div class="honor">
-      <b>2025.06</b>
-      <p>校级专业作品竞赛 <em>二等奖</em>（《沉默难鸣》，团队作品）</p>
+  <!-- ========== 02 玩法视频 ========== -->
+  <section class="section" id="play">
+    <div class="wrap">
+      <div class="section-head" data-in>
+        <span class="no">02 / 实机</span>
+        <h2>竖屏实机录屏</h2>
+        <p>1080 × 1920，无剪辑加速。不会自动播放。</p>
+      </div>
+
+      <div class="video-block" data-in>
+        <div class="video-frame">
+          <video controls preload="none" playsinline
+                 poster="assets/img/changming-night.webp"
+                 src="assets/video/changming-gameplay.mp4">
+            你的浏览器不支持内嵌视频，可直接<a href="assets/video/changming-gameplay.mp4">下载观看</a>。
+          </video>
+        </div>
+        <div class="video-side">
+          <h3>守一夜，看油还剩多少</h3>
+          <p>录的是真实一局的夜间段：守域、斩妖、灯火内外两种亮度。声音也是代码合成的五声音阶，没有音频文件。</p>
+          <p class="muted">视频 1080 × 1920 · 竖屏 · 约 3.2 MB</p>
+        </div>
+      </div>
     </div>
-    <div class="honor">
-      <b>2025.04</b>
-      <p>虚拟现实高级应用师 <em>职业技能等级证书</em></p>
+  </section>
+
+  <!-- ========== 03 核心循环 ========== -->
+  <section class="section" id="loop">
+    <div class="wrap">
+      <div class="section-head" data-in>
+        <span class="no">03 / 核心循环</span>
+        <h2>一分钟看懂怎么玩</h2>
+        <p>所有系统都长在这一个循环上：白天的三选一换来夜里的防守力，守不住的代价会滚进下一轮。</p>
+      </div>
+
+      <ol class="loop" data-in>
+        <li>
+          <span class="loop-no">01</span>
+          <b>白天三择</b>
+          <em>修行 / 炼丹 / 采药</em>
+          <span>只能选一件，资源永远不够</span>
+        </li>
+        <li>
+          <span class="loop-no">02</span>
+          <b>入夜守域</b>
+          <em>一夜只够守一处</em>
+          <span>其余四座各自涨妖气</span>
+        </li>
+        <li>
+          <span class="loop-no">03</span>
+          <b>妖气累积</b>
+          <em>满四陷落</em>
+          <span>守住的域还能反打回来</span>
+        </li>
+        <li>
+          <span class="loop-no">04</span>
+          <b>陷落反噬</b>
+          <em>灰域啃油</em>
+          <span>越灰，夜袭来得越凶</span>
+        </li>
+        <li>
+          <span class="loop-no">05</span>
+          <b>回到白天</b>
+          <em>油少了一截</em>
+          <span>下一个三选一更难选</span>
+        </li>
+      </ol>
+
+      <div class="nums" data-in>
+        <div class="num-card"><b>21</b><span>夜</span><em>撑满即胜，油空即败</em></div>
+        <div class="num-card"><b>5</b><span>域</span><em>药 · 符 · 斩力 · 油 · 修</em></div>
+        <div class="num-card"><b>3</b><span>时辰</span><em>白天只够做一件事</em></div>
+        <div class="num-card"><b>油</b><span></span><em>灯油即命，一直往下掉</em></div>
+      </div>
     </div>
-    <div class="honor">
-      <b>2025.11</b>
-      <p>亚洲青年电影节 <em>VR 影像单元</em> 参与</p>
+  </section>
+
+  <!-- ========== 04 技术与工程 ========== -->
+  <section class="section" id="tech">
+    <div class="wrap">
+      <div class="section-head" data-in>
+        <span class="no">04 / 技术与工程</span>
+        <h2>每条技术点，都为了一个具体后果</h2>
+        <p>没有构建链、没有依赖树。全部是一个 HTML 文件里的原生代码。</p>
+      </div>
+
+      <div class="tech-grid">
+        <article class="card" data-in>
+          <h3>单文件零依赖</h3>
+          <p>一个 <code>index.html</code> 就是整个游戏，CSS、JS、音效、画面全在里头。上传哪个平台都不用改构建。</p>
+        </article>
+        <article class="card" data-in>
+          <h3>Canvas 2D 自绘</h3>
+          <p>画面逐帧现画：山形、灯火、妖魔、界面都不靠贴图。整个游戏 0 个 <code>&lt;img&gt;</code>。</p>
+        </article>
+        <article class="card" data-in>
+          <h3>状态机与昼夜相位</h3>
+          <p>标题 / 对局 / 胜 / 负四态，配昼、夜、拂晓三套音景与亮度。切态只改一个变量，不重载场景。</p>
+        </article>
+        <article class="card" data-in>
+          <h3>键盘 + 触屏双输入</h3>
+          <p>键鼠是一套键位表（WASD / 空格 / J K / 1 2 3 / 回车 / Q E），触屏是拖动加两个技能钮。同一份逻辑两个入口。</p>
+        </article>
+        <article class="card" data-in>
+          <h3>零外部请求</h3>
+          <p>没有 CDN、字体、图标库、统计脚本。断网、飞行模式、塞进任意 WebView 都照玩。</p>
+        </article>
+        <article class="card" data-in>
+          <h3>首包 44 KB</h3>
+          <p>源文件 143,664 字节，gzip 后 44,591 字节。秒开的体量，符合小游戏与 H5 渠道的首屏门槛。</p>
+        </article>
+        <article class="card" data-in>
+          <h3>无头浏览器回归</h3>
+          <p>三个脚本挂到 headless Chrome 的调试口：抓运行时异常、出一批固定尺寸截图、按时间表自动操作逐帧录屏。改完先跑脚本再看画面。</p>
+        </article>
+        <article class="card" data-in>
+          <h3>规则表驱动</h3>
+          <p>五座域写成一张数据表（坐标、产出、配色），改数值不用动逻辑。调平衡只改表里几个数字。</p>
+        </article>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
+
+  <!-- ========== 05 代码美术 ========== -->
+  <section class="section" id="art">
+    <div class="wrap">
+      <div class="art">
+        <div class="art-text" data-in>
+          <p class="eyebrow">CODE-DRAWN ART</p>
+          <h2>美术是写出来的，不是画出来的</h2>
+          <p>全程没有用 AI 生图，也没有画过一张位图。人物、妖魔、山、光、按钮、图标，都是
+            SVG 路径或 Canvas 的绘图调用——按 slot 的尺寸与透明底对齐，换尺寸不会糊。</p>
+          <p>四个颜色定全局，改色就等于换一套皮：</p>
+          <ul class="palette">
+            <li><span class="sw" style="--c:#f7f4ec"></span><b>宣纸</b><code>#f7f4ec</code></li>
+            <li><span class="sw" style="--c:#1a1a18"></span><b>墨</b><code>#1a1a18</code></li>
+            <li><span class="sw" style="--c:#c9862b"></span><b>灯火</b><code>#c9862b</code></li>
+            <li><span class="sw" style="--c:#b23a2b"></span><b>朱砂</b><code>#b23a2b</code></li>
+          </ul>
+          <p class="muted">零版权风险：没有任何第三方素材、字体或图库条目，商店审核与软著登记都不用追来源。</p>
+        </div>
+
+        <figure class="art-figure" data-in>
+          <img src="assets/img/changming-icon-256.png" width="256" height="256" loading="lazy"
+               alt="长明 应用图标：宣纸底色上一盏暖黄的长明灯，墨线勾出灯身">
+          <figcaption>应用图标 256 × 256，同样由代码绘制后导出。</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 06 发布与合规 ========== -->
+  <section class="section" id="ship">
+    <div class="wrap">
+      <div class="section-head" data-in>
+        <span class="no">06 / 发布与合规</span>
+        <h2>一次打包，四端产物</h2>
+        <p>同一份 <code>index.html</code> 分发到四个渠道，物料按各平台规格导出。</p>
+      </div>
+
+      <div class="ship-grid">
+        <article class="card ship-card" data-in>
+          <h3>Web 单文件</h3>
+          <ul class="spec">
+            <li><b>产物</b><span>index.html</span></li>
+            <li><b>体积</b><span>140 KB（gzip 44 KB）</span></li>
+            <li><b>渠道</b><span>itch.io · CrazyGames Basic</span></li>
+          </ul>
+          <p class="muted">可直接贴到任意静态托管；zip 里 index.html 在根目录。</p>
+        </article>
+
+        <article class="card ship-card" data-in>
+          <h3>Android APK</h3>
+          <ul class="spec">
+            <li><b>产物</b><span>game.apk</span></li>
+            <li><b>体积</b><span>2.9 MB</span></li>
+            <li><b>形态</b><span>WebView 壳，游戏本体内嵌</span></li>
+          </ul>
+          <p class="muted">已签名，供 TapTap 测试服与自测安装。</p>
+        </article>
+
+        <article class="card ship-card" data-in>
+          <h3>微信小游戏</h3>
+          <ul class="spec">
+            <li><b>产物</b><span>wx-minigame/</span></li>
+            <li><b>体积</b><span>373 KB · 13 个文件</span></li>
+            <li><b>适配层</b><span>weapp-adapter 24 KB</span></li>
+          </ul>
+          <p class="muted">同一份 game.js 编译进小游戏运行时，含首屏合规弹窗与胶囊安全区。</p>
+        </article>
+
+        <article class="card ship-card" data-in>
+          <h3>TapTap 物料</h3>
+          <ul class="spec">
+            <li><b>图标</b><span>512 × 512 · 1024 × 1024</span></li>
+            <li><b>截图</b><span>3 张，720 × 1280 竖屏</span></li>
+            <li><b>视频</b><span>1080 × 1920，3.2 MB</span></li>
+            <li><b>封面</b><span>16:9 / 2:3 / 1:1</span></li>
+          </ul>
+          <p class="muted">商店页文案中英两版已写好，含键位与触屏操作说明。</p>
+        </article>
+      </div>
+
+      <div class="automation" data-in>
+        <div>
+          <h3>一键同步</h3>
+          <p>打包脚本把游戏源码同步进各端目录，重新生成 Web 包、APK 与小游戏包，避免手工拷错版本。</p>
+        </div>
+        <div>
+          <h3>软著材料生成</h3>
+          <p>源程序与软件说明书由脚本从代码与文档生成 docx / pdf 两版，页眉页脚与页码按登记要求排好。</p>
+        </div>
+        <div>
+          <h3>合规路线</h3>
+          <p>免费、无内购、无广告、无账号、无数据上报，绕开版号；软著登记按国内全名《长明：守灯廿一夜》提交，名字锁死不再改。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 07 AI 协作 ========== -->
+  <section class="section" id="process">
+    <div class="wrap">
+      <div class="section-head" data-in>
+        <span class="no">07 / 协作流程</span>
+        <h2>六步，每一步都能验收</h2>
+        <p>和 AI 智能体协作的难点不是写代码，是每一环都有可验证的产物。</p>
+      </div>
+
+      <ol class="timeline" data-in>
+        <li>
+          <span class="tl-dot" aria-hidden="true"></span>
+          <b>设计</b>
+          <p>先定中心玩法与失败代价，再谈题材。</p>
+          <em>怎么验证：能否一句话说清「玩十秒和玩十分钟有什么不同」。</em>
+        </li>
+        <li>
+          <span class="tl-dot" aria-hidden="true"></span>
+          <b>原型</b>
+          <p>单文件可玩版，先跑通昼夜与守域。</p>
+          <em>怎么验证：无头浏览器跑完整局，抓不到异常。</em>
+        </li>
+        <li>
+          <span class="tl-dot" aria-hidden="true"></span>
+          <b>数值</b>
+          <p>把五域产出与妖气阈值写成数据表，反复试。</p>
+          <em>怎么验证：按时间表自动操作跑多局，看还剩下多少油。</em>
+        </li>
+        <li>
+          <span class="tl-dot" aria-hidden="true"></span>
+          <b>代码美术</b>
+          <p>SVG / Canvas 按 slot 尺寸画，固定色板。</p>
+          <em>怎么验证：出一批固定尺寸截图，逐张看对齐与透明底。</em>
+        </li>
+        <li>
+          <span class="tl-dot" aria-hidden="true"></span>
+          <b>多端打包</b>
+          <p>Web、APK、小游戏包同源生成。</p>
+          <em>怎么验证：各端实机打开，触屏操作完整走一遍。</em>
+        </li>
+        <li>
+          <span class="tl-dot" aria-hidden="true"></span>
+          <b>上架物料</b>
+          <p>图标、截图、封面、视频、文案按平台规格导出。</p>
+          <em>怎么验证：对着提交清单逐项勾，缺一项不提交。</em>
+        </li>
+      </ol>
+    </div>
+  </section>
 </main>
 
-<footer class="footer" id="contact">
-  <div class="footer-inner">
-    <h2>想要聊聊？</h2>
-    <p>虚拟现实技术应用专业在读，求职方向：VR 开发助理 / 三维交互设计师。</p>
-    <div class="contact-list">
+<footer class="site-foot" id="contact">
+  <div class="wrap">
+    <div class="foot-row">
+      <span>舒庆涛 · AI 小游戏开发</span>
       <a href="mailto:1701437081@qq.com">1701437081@qq.com</a>
       <a href="tel:+8618797836998">187 9783 6998</a>
       <span>四川 · 南充</span>
-      <span>可北京全职实习</span>
     </div>
-    <p class="copyright">© 2026 舒庆涛 · 作品集</p>
+    <div class="foot-row foot-links">
+      <a href="resume.html">简历</a>
+      <a href="play/changming.html" target="_blank" rel="noopener">直接玩《长明》</a>
+      <a href="#top">回到顶部</a>
+    </div>
+    <p class="muted foot-note">本站无外部字体、无统计脚本、无 Cookie。游戏画面与图标均为代码绘制。</p>
   </div>
 </footer>
 
-<div class="lightbox" id="lightbox" aria-hidden="true">
-  <button class="lb-close" aria-label="关闭">×</button>
-  <div class="lb-stage"><img alt=""></div>
-  <div class="lb-thumbs"></div>
-</div>
+<dialog id="shot-dialog" aria-label="截图放大">
+  <img id="shot-img" src="" alt="">
+  <button type="button" class="shot-close" id="shot-close" aria-label="关闭">关闭</button>
+</dialog>
 
-<script src="js/main.js"></script>
+<script>
+(function () {
+  var dlg = document.getElementById('shot-dialog');
+  var img = document.getElementById('shot-img');
+  document.querySelectorAll('[data-shot]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      img.src = btn.dataset.shot;
+      img.alt = btn.querySelector('img').alt;
+      dlg.showModal();
+    });
+  });
+  document.getElementById('shot-close').addEventListener('click', function () { dlg.close(); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+
+  var items = document.querySelectorAll('[data-in]');
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    items.forEach(function (el) { el.classList.add('in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: .1 });
+  items.forEach(function (el) { io.observe(el); });
+})();
+</script>
 </body>
 </html>

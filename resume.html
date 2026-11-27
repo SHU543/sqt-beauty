@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>舒庆涛 · 简历 | AI 小游戏开发</title>
+<meta name="description" content="舒庆涛的简历：AI 小游戏开发方向。一人 + 编码智能体，独立完成《长明：守灯廿一夜》的设计、程序、代码美术与四端打包上架。">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/resume.css">
+</head>
+<body class="paper">
+
+<header class="site-nav no-print">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="brand-mark">SQ</span><span>舒庆涛</span></a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#summary">摘要</a>
+      <a href="#capability">能力</a>
+      <a href="#project">项目</a>
+      <a href="#ai-flow">AI 流程</a>
+      <a href="#edu">教育</a>
+      <a href="index.html">作品集</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap resume">
+
+  <!-- 01 头部 -->
+  <header class="resume-head">
+    <p class="eyebrow">AI 小游戏开发 · 一人 + 智能体 · 全链路交付</p>
+    <h1>舒庆涛</h1>
+    <p class="resume-role">一个人把一款小游戏从玩法做到上架：设计、程序、代码美术、打包、商店物料</p>
+    <ul class="contact-line">
+      <li><a href="mailto:1701437081@qq.com">1701437081@qq.com</a></li>
+      <li><a href="tel:+8618797836998">187 9783 6998</a></li>
+      <li>四川南充</li>
+      <li>可北京全职实习</li>
+    </ul>
+    <div class="head-actions">
+      <a class="btn btn-solid no-print" href="index.html">看作品集</a>
+      <a class="btn no-print" href="assets/ShuQingtao-Resume-AI-Game-Dev.pdf" download>下载 PDF</a>
+      <a class="btn no-print" href="assets/ShuQingtao-Resume-AI-Game-Dev.docx" download>下载 Word</a>
+      <button class="btn no-print" type="button" onclick="window.print()">打印</button>
+    </div>
+  </header>
+
+  <div class="resume-body">
+
+    <!-- 主栏 -->
+    <div class="resume-main">
+
+      <!-- 02 个人摘要 -->
+      <section class="section resume-sec" id="summary">
+        <div class="section-head">
+          <span class="no">01</span>
+          <h2>个人摘要</h2>
+        </div>
+        <div class="abstract">
+          <p>虚拟现实技术应用专业 24 级在读（学号 20242099）。方向是 <strong>AI 原生小游戏</strong>：把编码智能体当协作者，一个人跑完设计 → 程序 → 代码美术 → 打包 → 上架物料。</p>
+          <p>能独立交付一部<strong>可直接玩、可分发、可提交商店</strong>的完整小游戏：源码 <span class="num">3,869</span> 行，单文件成品 <span class="num">140 KB</span>，零第三方依赖、零外部请求，已产出 Web / Android APK / 微信小游戏三端与 TapTap 上架物料。</p>
+          <p>证据都在作品里：<span class="num">32</span> 个 Canvas 绘制函数画完全部美术，不用一张外部图片；状态机、键盘 + 触屏双输入、无头浏览器截图回归，全在同一份 <code>game.js</code> 里。在校期间没有公司实习，作品即履历。</p>
+        </div>
+      </section>
+
+      <!-- 03 核心能力 -->
+      <section class="section resume-sec" id="capability">
+        <div class="section-head">
+          <span class="no">02</span>
+          <h2>核心能力</h2>
+          <p>四块能力，每块都指向《长明》里的具体做法与数字。</p>
+        </div>
+
+        <div class="cap-grid">
+
+          <article class="card cap">
+            <h3>玩法与数值设计</h3>
+            <ul>
+              <li><b>21 夜生存循环</b>：白天 <span class="num">3</span> 个时辰三选一（修 / 炼 / 采），入夜只够守 <span class="num">1</span> 座域；撑满 21 夜且灯油不为零即胜。</li>
+              <li><b>五域各给一样</b>：药圃 药 +2、丹房 符 +1、剑冢 斩力 +30%、山门 油 +4、祭坛 修 +3。没有全能域，逼玩家按当下缺口取舍。</li>
+              <li><b>阈值与惩罚</b>：妖气满 3 当夜夜袭，憋得越久来得越凶；未守域妖气满 4 陷落成灰，灰域每夜反啃灯油、多放妖魔；可主动弃域拆资源，代价是永久少一处粮。</li>
+            </ul>
+          </article>
+
+          <article class="card cap">
+            <h3>前端游戏工程</h3>
+            <ul>
+              <li><b>原生 HTML5 Canvas 2D + ES5</b>，单文件自包含：成品里只有 2 段内联 <code>&lt;script&gt;</code>，无 <code>src</code>、无 CDN、零外部请求。</li>
+              <li><b>显式状态机</b>（title / 白天 / 夜战 / 结算 / 暂停），规则常量集中在 <code>RULES</code>：nights 21、dayShi 3、heroSpeed 300、lightR 205 —— 调数值不改逻辑。</li>
+              <li><b>双输入 + 自适应</b>：键盘（WASD / 方向键、空格·J·K、1·2·3、回车、X、Q·E、P）与 Canvas <code>pointerdown</code> 触屏并行；720×1280 竖屏世界按窗口等比缩放，DPR 上限 2。</li>
+            </ul>
+          </article>
+
+          <article class="card cap">
+            <h3>代码美术与界面</h3>
+            <ul>
+              <li><b>全部美术由代码画</b>：<span class="num">32</span> 个 <code>draw*</code> 函数绘制守灯道士、妖魔、夜山、太极、符、剑、卷轴框、印章与 HUD；<code>game.js</code> 里 <code>new Image</code> 出现 <span class="num">0</span> 次。</li>
+              <li><b>素材按 slot 对齐</b>：hero / enemy 256×256 透明底、night 背景 390×844，换窗口尺寸后重新居中缩放不糊；<code>__renderSlots()</code> 可现场重绘任意 slot 并导出 PNG 核对。</li>
+              <li><b>统一色板</b>：宣纸底、夜山灰墨、灯火暖黄、朱砂点睛；HUD 与场景共用同一套绘制常量，不存在贴图与界面打架。</li>
+            </ul>
+          </article>
+
+          <article class="card cap">
+            <h3>打包发布与合规</h3>
+            <ul>
+              <li><b>四端产物</b>：单文件 HTML（Web 提交包 <span class="num">36 KB</span>）／Android release APK <span class="num">2.9 MB</span>（<code>release.keystore</code> 签名）／微信小游戏包 <span class="num">373 KB</span>（<code>core-game.js</code> + 自写 <code>weapp-adapter</code> 适配层）／TapTap 物料。</li>
+              <li><b>物料按平台尺寸出</b>：icon 512 与 1024、封面 630×500、16:9 / 2:3 / 1:1 三版、720×1280 截图 3 张、竖屏宣传片；图标由 Pillow 脚本批量导出 5 档 mipmap。</li>
+              <li><b>合规材料脚本化</b>：<code>make_soft_copyright.py</code> 生成软著源程序与软件说明书（docx / pdf 共 4 份）；上架文案单独成文，查重结论、slug、必接 SDK、9 项缺口逐条列出。</li>
+            </ul>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- 04 项目经历 -->
+      <section class="section resume-sec" id="project">
+        <div class="section-head">
+          <span class="no">03</span>
+          <h2>项目经历</h2>
+        </div>
+
+        <article class="proj">
+          <div class="proj-head">
+            <h3>《长明：守灯廿一夜》</h3>
+            <p class="proj-meta">独立开发（1 人）· 2025.10 – 2025.11 · HTML5 / Canvas 2D · 可试玩 <a class="proj-link" href="play/changming.html">play/changming.html</a></p>
+            <p class="proj-sub">一盏灯，五座域，二十一夜。白天三个时辰，夜里只够守一座域。</p>
+          </div>
+
+          <ol class="proj-list">
+            <li>
+              <b>设计目标</b>
+              只讲「守灯」一件事的小体量作品：让玩家真切感到灯油在少。单局约 10 分钟，无存档、无内购、无广告——把范围压到一个人能收尾的尺度。
+            </li>
+            <li>
+              <b>核心循环</b>
+              白天三时辰三选一：静坐养气（药 −1 / 妖气 +1）、炼丹成符（药 −2 / 符 +1）、出域采药（药 +3 / 妖气 −1，可能带伤）→ 入夜守 1 域 → 未守域妖气 +1，满 4 陷落成灰 → 开昼。妖气满 3 当夜夜袭；五域各给一样资源，形成「保哪座、弃哪座」的长期取舍。
+            </li>
+            <li>
+              <b>技术实现</b>
+              单文件 <code>index.html</code>，ES5 + Canvas 2D，显式状态机 + 集中 <code>RULES</code>；键盘与触屏双输入；720×1280 竖屏等比缩放、DPR ≤ 2；<span class="num">32</span> 个 <code>draw*</code> 函数完成全部美术与 HUD，无外部图片、无第三方依赖。
+            </li>
+            <li>
+              <b>验证方式</b>
+              <code>window.__gameState()</code> 暴露 phase / day / 灯油 / 妖气 / 药 / 符 / 时辰 / 局内实体坐标 / fps；<code>__autoplay()</code> 让自动机自己点时辰、选域入夜、朝最近的妖靠过去斩；配 CDP 无头 Chrome 脚本（<code>probe.mjs</code> / <code>shot.mjs</code> / <code>snap.mjs</code> / <code>rec.mjs</code>）抓运行时异常、截关键帧、整局录屏。四条验收线：能通关、能失败、无 console 报错、四端表现一致。
+            </li>
+            <li>
+              <b>发布路径</b>
+              Web 用一键脚本把成品复制成 <code>index.html</code> 再压 zip（提交包 36 KB，符合 itch / CrazyGames「index 在根、无外部请求」要求）；Android 出 release APK 2.9 MB 并签名；微信小游戏单独导出运行包；TapTap 按竖屏规范备齐图标、封面、截图与宣传片。
+            </li>
+            <li>
+              <b>产出与沉淀</b>
+              源码 <code>game.js</code> 3,869 行 / 138 KB；单文件成品 140 KB；软著源程序 61 页 + 软件说明书 8 页（docx / pdf 各一份）；上架文案含查重结论、渠道命名差异、必接 SDK 与 9 项缺口清单，形成可复用的发布 checklist。
+            </li>
+          </ol>
+        </article>
+      </section>
+
+      <!-- 05 AI 协作工作流 -->
+      <section class="section resume-sec" id="ai-flow">
+        <div class="section-head">
+          <span class="no">04</span>
+          <h2>AI 协作工作流</h2>
+          <p>AI 写代码，人做判定。每一步都有可执行的验证，不是「让 AI 写完就发」。</p>
+        </div>
+
+        <ol class="flow">
+          <li>
+            <b>需求拆解成可判定的规则表</b>
+            先把 21 夜、3 时辰、五域产出、妖气阈值写成一张表，再让智能体按表写代码。规则先于代码，避免越写越飘。
+          </li>
+          <li>
+            <b>函数粒度的代码生成</b>
+            每次只让智能体改一个系统（状态机 / 夜战 / 白天界面 / 绘制），改完立刻跑无头脚本看截图；不对就回滚这一次改动，不带病叠加。
+          </li>
+          <li>
+            <b>自动化截图与录屏回归</b>
+            Node + 无头 Chrome 固定做三件事：自动走位打到结算、关键帧截图、整局录屏；截图落在 <code>build/</code> 里做版本对比，不靠肉眼记忆。
+          </li>
+          <li>
+            <b>素材批量生成</b>
+            美术不外包、不生图：由智能体直接写 Canvas 绘制函数（<span class="num">32</span> 个 <code>draw*</code>）；图标与商店图用 Pillow 脚本批量导出到各平台尺寸。
+          </li>
+          <li>
+            <b>用人做最后一道闸</b>
+            发包前必须过「能通关、能失败、无报错、四端一致」四条；缺一条就不发，先修再回归。
+          </li>
+        </ol>
+      </section>
+
+    </div>
+
+    <!-- 侧栏 -->
+    <aside class="resume-side">
+
+      <section class="card side-card">
+        <h2 class="side-h">联系方式</h2>
+        <ul class="kv">
+          <li><span>邮箱</span><a href="mailto:1701437081@qq.com">1701437081@qq.com</a></li>
+          <li><span>电话</span><a href="tel:+8618797836998">187 9783 6998</a></li>
+          <li><span>城市</span>四川南充</li>
+          <li><span>实习</span>可北京全职实习</li>
+          <li><span>作品集</span><a href="index.html">在线作品集</a></li>
+          <li><span>可试玩</span><a href="play/changming.html">《长明》直接玩</a></li>
+        </ul>
+      </section>
+
+      <section class="card side-card">
+        <h2 class="side-h">技术栈</h2>
+
+        <div class="skill-group">
+          <p class="skill-lv lv-a">熟练</p>
+          <ul class="tags">
+            <li>HTML5 Canvas 2D</li>
+            <li>JavaScript</li>
+            <li>CSS</li>
+            <li>SVG 手绘</li>
+            <li>无头浏览器验证</li>
+          </ul>
+        </div>
+
+        <div class="skill-group">
+          <p class="skill-lv lv-b">会用</p>
+          <ul class="tags">
+            <li>TypeScript</li>
+            <li>Node.js 脚本</li>
+            <li>Python / Pillow</li>
+            <li>Unreal Engine 蓝图</li>
+            <li>Photoshop</li>
+            <li>After Effects</li>
+            <li>DaVinci Resolve</li>
+            <li>AI 编码智能体工作流</li>
+          </ul>
+        </div>
+
+        <div class="skill-group">
+          <p class="skill-lv lv-c">了解</p>
+          <ul class="tags">
+            <li>微信小游戏运行时</li>
+            <li>Android 打包与签名</li>
+            <li>Unity C#</li>
+            <li>3ds Max</li>
+            <li>Substance Painter</li>
+            <li>软著材料规范</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="card side-card" id="edu">
+        <h2 class="side-h">教育背景</h2>
+        <p class="edu-line"><b>虚拟现实技术应用</b></p>
+        <p class="edu-meta">24 级虚拟四班 · 学号 20242099 · 在读</p>
+      </section>
+
+      <section class="card side-card">
+        <h2 class="side-h">证书与荣誉</h2>
+        <ul class="timeline">
+          <li>
+            <time>2025.11</time>
+            <p>亚洲青年电影节 · VR 影像单元参与</p>
+          </li>
+          <li>
+            <time>2025.06</time>
+            <p>校级专业作品竞赛 二等奖 ·《沉默难鸣》（团队作品）</p>
+          </li>
+          <li>
+            <time>2025.04</time>
+            <p>虚拟现实高级应用师 · 职业技能等级证书</p>
+          </li>
+        </ul>
+      </section>
+
+    </aside>
+
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-row">
+      <a href="mailto:1701437081@qq.com">1701437081@qq.com</a>
+      <a href="tel:+8618797836998">187 9783 6998</a>
+      <span>四川南充 · 可北京全职实习</span>
+      <a href="index.html">作品集</a>
+      <a href="play/changming.html">可试玩：《长明：守灯廿一夜》</a>
+      <a href="https://sqt.beauty/play/changming.html">线上地址</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

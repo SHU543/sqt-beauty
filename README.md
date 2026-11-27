@@ -1,60 +1,35 @@
-# 舒庆涛 · 作品集网页
+# 舒庆涛 · 在线简历与作品集
 
-## 怎么打开
-双击 index.html，或右键 → 打开方式 → Chrome / Edge。纯静态，不需要服务器和网络。
+线上地址：**https://sqt.beauty/**（作品集）· **https://sqt.beauty/resume.html**（简历）
 
-## 目录
+## 结构
+
 ```
 site/
-├── index.html        页面正文（24 件作品）
-├── css/style.css     全部样式
-├── js/main.js        滚动淡入 / 图片灯箱 / 视频播放 / 卡片悬停动画
-├── assets/img/       展示图 37 张
-└── assets/video/     网页版视频 7 个
+├── index.html              作品集（深色·长明主题，内嵌可玩 demo）
+├── resume.html             简历（浅色宣纸，A4 可打印）
+├── css/base.css            共用设计系统：色板变量、按钮、卡片、导航、手机框、打印
+├── css/portfolio.css       作品集专属版式
+├── css/resume.css          简历专属版式
+├── play/changming.html     《长明：守灯廿一夜》单文件游戏（143 KB，零外部请求）
+├── assets/img/             游戏截图 3 张 + 封面（webp，最大 32 KB）+ 图标
+├── assets/video/           竖屏实机录屏 3.2 MB（preload=none，点了才加载）
+└── assets/*.pdf|*.docx     简历下载版
 ```
 
-## 结构：8 个板块 / 24 件作品
-| 板块 | 作品 |
-|---|---|
-| 01 VR 与引擎交互 | 校园实训楼火灾逃生系统（UE5）、《森林寻踪》（Unity） |
-| 02 UI / 视觉系统 | VR 消防演练 HUD 系统、UI 图标与切图包、UI 动效 30 条 |
-| 03 三维资产 | 低模角色建模与三视图、硬表面道具建模组（3ds Max ×14） |
-| 04 影像创作 | 《期末成品》短片、视听语言短剧、《沉默难鸣》、达芬奇调色组 |
-| 05 动态设计 | 校徽 Logo 演绎、头像 Logo 动效、文字消散、SHORTCUTS 图形动画 |
-| 06 平面设计 | 福彩系列、小米长页、「误判」、超现实拼贴、龙井包装、梨包装、杂志封面、冬至海报 |
-| 07 网页前端 | 赛博朋克个人官网 |
-| 08 技能与荣誉 | 工具矩阵 + 竞赛获奖 + 技能证书 |
+## 内容来源
 
-## 交互
-- **卡片悬停**：动态设计那 4 件会开始循环播放（静止时显示封面图）
-- **点击封面**：打开灯箱；影像作品直接播放全片，其余看大图（多图可切换）
-- **播放徽标**：影像作品左下角是「▶ 播放全片」，动态作品是「▶ 悬停预览动画」
+全部素材取自 `E:\DSH游戏工作室\1长明\changming`（游戏本体、构建产物、商店物料）。
+旧的 VR / 三维 / 平面作品集与原 docx 简历已整体归档到 `_build/legacy/`，不再上线。
 
-## 视频清单（7 个，共约 77 MB）
-| 文件 | 用途 | 大小 |
-|---|---|---|
-| ae-film.mp4 / shiting.mp4 / chenmo.mp4 | 点击播放全片 | 28 / 19 / 27 MB |
-| logo.mp4 / avatar.mp4 / modal.mp4 / shortcuts.mp4 | 悬停循环预览 | 0.8 / 0.2 / 0.2 / 0.7 MB |
+## 改东西
 
-悬停预览的 4 个都很小，不影响首屏；点击播放的 3 个是点击后才加载。
+- 换文案：直接改 `index.html` / `resume.html`
+- 换素材：覆盖 `assets/img/` 下同名文件即可；游戏本体更新后重跑导出，覆盖 `play/changming.html`
+- 部署：`bash deploy.sh "这次改了什么"`（仓库 SHU543/sqt-beauty，master）
 
-## 修改方法
-- 改文字：编辑 index.html 里对应的 h3（标题）、p.work-desc（描述）、ul.tags（标签）。
-- 换图：新图放进 assets/img/，改 src 与 data-images（多图英文逗号分隔）。
-- 换视频：新视频放进 assets/video/，改 data-video（点击播放）或 data-loop（悬停预览）。
-- 删作品：整段 article class="work" 删掉。
-- 加作品：复制一段 article 放进对应板块的 div.works。
-- 改技能/荣誉：在 id="skills" 那一节里改。
+## 部署注意
 
-## 部署到自己域名
-整个 site/ 目录 90 MB，纯静态。上传到 Nginx / GitHub Pages / Netlify / Vercel 都行。
-想更快：把 assets/video/ 放对象存储或 CDN，改 index.html 里对应路径；再开 gzip/brotli。
-
-## 水印
-按你的决定，小米长页与超现实拼贴保留原稿姓名水印，不重导。
-
-## 没做的
-- 英文版
-- 作品详情子页面（单页 + 灯箱）
-- 3ds Max 那 14 个 .max 的成品渲染图（这台机器没装 3ds Max）
-- 手机端未在真机验证
+- 系统代理会让 `git push` 返回 403，`deploy.sh` 已内置清空 `http_proxy/https_proxy`
+- Pages 构建要几分钟，推完刷新 https://sqt.beauty/ 看
+- `deploy.sh` 会同步 `index.html`、`resume.html`、`css/`、`assets/`、`play/`，其余文件不带

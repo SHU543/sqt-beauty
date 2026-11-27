@@ -1,0 +1,354 @@
+/* ============================================================
+   简历页专属版式 —— 底座（变量 / .wrap / .btn / .card / .tags /
+   .section / .section-head / .eyebrow / .site-nav / .site-foot）
+   全部来自 base.css，这里只写简历用到的排版与两栏结构。
+   ============================================================ */
+
+/* ---------- 页宽与头部 ---------- */
+.resume.wrap { max-width: 1180px; padding-top: 44px; }
+
+.resume-head { padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+.resume-head .eyebrow { margin-bottom: 10px; }
+.resume-head h1 { letter-spacing: .05em; }
+
+.resume-role {
+  font-family: var(--serif);
+  font-size: 17px;
+  color: var(--fg-2);
+  margin: 10px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--accent);
+}
+
+.contact-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 0;
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  font-size: 14px;
+  color: var(--fg-2);
+}
+.contact-line li { display: flex; align-items: center; }
+.contact-line li + li::before {
+  content: "";
+  width: 1px;
+  height: 12px;
+  margin: 0 14px;
+  background: var(--line);
+}
+.contact-line a { border-bottom: 1px solid var(--line); }
+.contact-line a:hover { color: var(--accent); border-color: var(--accent); }
+
+.head-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+
+/* ---------- 两栏骨架 ---------- */
+.resume-body {
+  display: grid;
+  grid-template-columns: 2.2fr 1fr;
+  gap: 44px;
+  align-items: start;
+  padding-top: 8px;
+}
+
+.resume-main { min-width: 0; }
+.resume-side { display: grid; gap: 14px; min-width: 0; }
+
+/* ---------- 主栏区块（覆写 base 的大间距） ---------- */
+.resume .resume-sec { padding: 26px 0; border-top: 1px solid var(--line); }
+.resume .resume-sec:first-child { border-top: 0; padding-top: 10px; }
+.resume .resume-sec .section-head { margin-bottom: 16px; }
+.resume .resume-sec .section-head .no { margin-bottom: 2px; letter-spacing: .2em; }
+.resume .resume-sec .section-head h2 { font-size: 22px; letter-spacing: .03em; }
+.resume .resume-sec .section-head p { font-size: 14px; margin-top: 6px; }
+
+.resume [id] { scroll-margin-top: 76px; }
+
+/* ---------- 摘要 ---------- */
+.abstract p {
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--fg-2);
+  margin: 0 0 .9em;
+}
+.abstract p:last-child { margin-bottom: 0; }
+.abstract strong { color: var(--fg); font-weight: 600; }
+
+/* ---------- 关键数字：朱砂 ---------- */
+.num { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+code {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: .9em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--fg-2);
+  background: color-mix(in srgb, var(--fg) 5%, transparent);
+}
+
+/* ---------- 核心能力 4 块 ---------- */
+.cap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.cap { padding: 16px 18px; }
+.cap h3 {
+  font-size: 15px;
+  letter-spacing: .04em;
+  padding-bottom: 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.cap ul { list-style: none; margin: 0; padding: 0; }
+.cap li {
+  position: relative;
+  padding-left: 13px;
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 1.72;
+  color: var(--fg-2);
+}
+.cap li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .62em;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: var(--accent);
+  opacity: .72;
+}
+.cap b { color: var(--fg); font-weight: 600; }
+
+/* ---------- 项目经历 ---------- */
+.proj { border-left: 2px solid var(--accent); padding-left: 18px; }
+
+.proj-head h3 { font-size: 21px; letter-spacing: .02em; }
+.proj-meta { font-size: 13px; color: var(--fg-3); margin: 6px 0 0; line-height: 1.6; }
+.proj-link {
+  color: var(--accent);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.proj-sub {
+  font-family: var(--serif);
+  font-size: 14px;
+  color: var(--fg-2);
+  margin: 10px 0 0;
+}
+
+.proj-list { list-style: none; counter-reset: step; margin: 14px 0 0; padding: 0; }
+.proj-list li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 27px;
+  margin-top: 11px;
+  font-size: 14px;
+  line-height: 1.78;
+  color: var(--fg-2);
+}
+.proj-list li::before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: .16em;
+  font-family: var(--serif);
+  font-size: 12px;
+  letter-spacing: .06em;
+  color: var(--accent);
+}
+.proj-list b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: .03em;
+  color: var(--fg);
+  margin-bottom: 1px;
+}
+
+/* ---------- AI 协作工作流 ---------- */
+.flow { list-style: none; counter-reset: flow; margin: 0; padding: 0; }
+.flow li {
+  counter-increment: flow;
+  position: relative;
+  padding-left: 24px;
+  margin-top: 10px;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--fg-2);
+}
+.flow li::before {
+  content: counter(flow) ".";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--serif);
+  font-size: 12px;
+  color: var(--accent);
+}
+.flow b { color: var(--fg); font-weight: 600; margin-right: 6px; }
+
+/* ---------- 侧栏卡片 ---------- */
+.side-card { padding: 16px 18px; }
+
+.side-h {
+  font-size: 13px;
+  letter-spacing: .16em;
+  color: var(--accent);
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.kv { list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--fg-2); }
+.kv li { display: flex; gap: 10px; padding: 3px 0; }
+.kv span {
+  flex: none;
+  width: 46px;
+  font-size: 12px;
+  letter-spacing: .04em;
+  color: var(--fg-3);
+}
+.kv a { border-bottom: 1px solid var(--line); word-break: break-all; }
+.kv a:hover { color: var(--accent); border-color: var(--accent); }
+
+/* 技能分级 */
+.skill-group { margin-top: 14px; }
+.skill-group:first-of-type { margin-top: 0; }
+.skill-lv {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: .1em;
+  color: var(--fg-2);
+}
+.skill-lv::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.lv-a::before { background: var(--accent); }
+.lv-b::before { background: var(--fire); }
+.lv-c::before { background: var(--line); }
+
+.side-card .tags { margin: 0; gap: 6px; }
+.side-card .tags li { font-size: 11.5px; padding: 3px 9px; }
+
+/* 教育 */
+.edu-line { margin: 0; }
+.edu-line b { font-family: var(--serif); font-size: 15px; font-weight: 600; }
+.edu-meta { margin: 5px 0 0; font-size: 12.5px; color: var(--fg-3); line-height: 1.6; }
+
+/* 证书与荣誉（时间倒序） */
+.timeline { list-style: none; margin: 0; padding: 0; }
+.timeline li { position: relative; padding-left: 14px; margin-top: 10px; }
+.timeline li:first-child { margin-top: 0; }
+.timeline li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .66em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+}
+.timeline time {
+  display: block;
+  font-size: 11.5px;
+  letter-spacing: .08em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.timeline p { margin: 2px 0 0; font-size: 13px; line-height: 1.62; color: var(--fg-2); }
+
+/* ---------- 页脚 ---------- */
+.site-foot { margin-top: 8px; }
+
+/* ---------- 窄屏单栏 ---------- */
+@media (max-width: 860px) {
+  .resume.wrap { padding-top: 28px; }
+  .resume-body { grid-template-columns: 1fr; gap: 24px; }
+  .cap-grid { grid-template-columns: 1fr; }
+  .resume .resume-sec { padding: 22px 0; }
+  .contact-line li + li::before { margin: 0 10px; }
+}
+
+/* ---------- A4 打印（一到两页） ---------- */
+@media print {
+  @page { size: A4; margin: 12mm 11mm; }
+
+  body.paper { background: #fff; color: #000; font-size: 9.2pt; line-height: 1.55; }
+  .resume.wrap { max-width: none; padding: 0; }
+
+  .resume-head { padding-bottom: 5pt; }
+  .resume-head .eyebrow { font-size: 7.6pt; margin-bottom: 4pt; }
+  .resume-head h1 { font-size: 21pt; }
+  .resume-role { font-size: 10pt; padding-left: 7pt; }
+  .contact-line { margin-top: 4pt; font-size: 8.4pt; }
+  .head-actions { display: none !important; }
+
+  .resume-body { grid-template-columns: 1fr 52mm; gap: 6mm; padding-top: 2pt; }
+
+  /* 节允许分页，条目禁止被切断 */
+  .resume .resume-sec { padding: 5pt 0; break-inside: auto; page-break-inside: auto; }
+  .resume .resume-sec .section-head {
+    margin-bottom: 4pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .resume .resume-sec .section-head h2 { font-size: 12pt; }
+  .resume .resume-sec .section-head .no { font-size: 7.4pt; }
+  .resume .resume-sec .section-head p { font-size: 8pt; margin-top: 2pt; }
+
+  .abstract p { font-size: 8.4pt; line-height: 1.5; margin-bottom: 2pt; }
+  .cap-grid { gap: 4pt; }
+  .cap { padding: 5.5pt 7pt; }
+  .cap h3 { font-size: 9.4pt; padding-bottom: 3pt; }
+  .cap li { font-size: 8.1pt; line-height: 1.45; margin-top: 3pt; }
+
+  .proj { padding-left: 9pt; }
+  .proj-head { break-after: avoid; page-break-after: avoid; }
+  .proj-head h3 { font-size: 14pt; }
+  .proj-meta { font-size: 8.5pt; margin-top: 3pt; }
+  .proj-sub { font-size: 9pt; margin-top: 5pt; }
+  .proj-list { margin-top: 4pt; }
+  .proj-list li { font-size: 8.2pt; line-height: 1.46; margin-top: 3pt; padding-left: 14pt; }
+  .proj-list b { font-size: 8.4pt; }
+
+  .flow li { font-size: 8.2pt; line-height: 1.46; margin-top: 3pt; }
+
+  .card, .side-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    box-shadow: none;
+    border-color: #ccc;
+    padding: 6pt 7pt;
+  }
+  .resume-side { display: block; }
+  .resume-side .side-card { margin-bottom: 4pt; }
+  .side-h { font-size: 8.4pt; padding-bottom: 3pt; margin-bottom: 4pt; }
+  .kv { font-size: 8.1pt; }
+  .kv li { padding: 0.5pt 0; }
+  .skill-group { margin-top: 5pt; }
+  .skill-lv { font-size: 7.6pt; margin-bottom: 3pt; }
+  .side-card .tags { gap: 2.5pt; }
+  .side-card .tags li { font-size: 7.5pt; padding: 0.5pt 4.5pt; }
+  .edu-line b { font-size: 9pt; }
+  .edu-meta { font-size: 7.6pt; }
+  .timeline li { margin-top: 3pt; padding-left: 8pt; break-inside: avoid; page-break-inside: avoid; }
+  .timeline time { font-size: 7.6pt; }
+  .timeline p { font-size: 7.9pt; line-height: 1.4; }
+
+  code { background: none; padding: 0; font-size: .95em; }
+  .proj li::before, .flow li::before { font-size: 7.4pt; }
+  .num { color: #000; }
+
+  .site-foot { padding: 5pt 0 0; font-size: 7.6pt; border-top: 1px solid #ccc; }
+  .foot-row { gap: 3pt 9pt; }
+  .site-foot a { border: 0; }
+}
