@@ -31,5 +31,7 @@ site/
 ## 部署注意
 
 - 系统代理会让 `git push` 返回 403，`deploy.sh` 已内置清空 `http_proxy/https_proxy`
+- 仓库历史里有一次提交带了 78 MB 视频，完整 `clone/fetch` 会断线；`deploy.sh` 改用 `--filter=blob:none` 的 partial clone，只取 commit/tree，然后整树替换推送
+- `CNAME`（`sqt.beauty`）必须留在仓库根，整树替换时脚本会从旧提交里取回；丢了自定义域名会失效
 - Pages 构建要几分钟，推完刷新 https://sqt.beauty/ 看
 - `deploy.sh` 会同步 `index.html`、`resume.html`、`css/`、`assets/`、`play/`，其余文件不带
