@@ -22,6 +22,12 @@ site/
 全部素材取自 `E:\DSH游戏工作室\1长明\changming`（游戏本体、构建产物、商店物料）。
 旧的 VR / 三维 / 平面作品集与原 docx 简历已整体归档到 `_build/legacy/`，不再上线。
 
+## 怎么玩
+
+作品集里的游戏入口不是小 iframe，而是「封面 + 试玩按钮」：点开后在 `.play-layer` 全屏层里以真手机尺寸（100% 视口）跑游戏。
+
+别改回小框内嵌 iframe：720×1280 的界面缩到 320 宽只有 44%，字看不清、按钮点不中。也**别用 `<dialog>` 做这层**——dialog 在 top layer 会把 iframe 内的触摸吞掉（实测点击和拖动都失效），普通 `position:fixed` 的 div 才收得到。
+
 ## 改东西
 
 - 换文案：直接改 `index.html` / `resume.html`

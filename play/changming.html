@@ -61,6 +61,9 @@
     '孤 灯': 'LONE LAMP',
     '你 是 唯 一 还 在 山 上 的 人': 'you are the only one left on the mountain',
     '五雷正法': 'FIVE THUNDER',
+    '定身符': 'BINDING',
+    '火符': 'CINDER',
+    '护灯符': 'WARD',
     /* 标题页说明 */
     '修、炼 会招妖；采 会压妖气。': 'Cultivate and refine draw demons. Foraging pushes malice back.',
     '妖气满三，当夜有妖；不满，只巡一夜。': 'Malice at three brings demons that night. Below that, only a patrol.',
@@ -236,15 +239,28 @@
     gui:  { hp: 0.8, sp: 1.12, r: 20 },
     hun:  { hp: 1.0, sp: 1.00, r: 23 },
     xiao: { hp: 1.4, sp: 0.85, r: 24 },
-    nie:  { hp: 2.2, sp: 0.70, r: 32 }
+    nie:  { hp: 2.2, sp: 0.70, r: 32 },
+    /* 后三种各逼一种打法：翼要提前斩，爆要优先斩或护灯，裂别在灯边打 */
+    yi:   { hp: 0.7, sp: 1.45, r: 19 },
+    bao:  { hp: 1.1, sp: 0.78, r: 22 },
+    lie:  { hp: 3.0, sp: 0.62, r: 34 }
   };
 
-  /** 按夜数放妖魔：越往后，凶的占比越高。 */
+  /** 按夜数放妖魔：越往后凶的占比越高，新妖种一档一档放出来。 */
   function pickMonsterKind() {
-    var r = Math.random();
-    if (day >= 12) return r < 0.30 ? 'gui' : (r < 0.56 ? 'hun' : (r < 0.80 ? 'xiao' : 'nie'));
-    if (day >= 8) return r < 0.44 ? 'gui' : (r < 0.76 ? 'hun' : 'xiao');
-    if (day >= 4) return r < 0.68 ? 'gui' : 'hun';
+    var pool;
+    if (day >= 12) pool = [['gui', 26], ['hun', 20], ['xiao', 16], ['nie', 12], ['bao', 12], ['yi', 10], ['lie', 12]];
+    else if (day >= 9) pool = [['gui', 34], ['hun', 24], ['xiao', 14], ['bao', 14], ['yi', 14], ['lie', 0]];
+    else if (day >= 6) pool = [['gui', 42], ['hun', 28], ['xiao', 14], ['bao', 16], ['yi', 0], ['lie', 0]];
+    else if (day >= 4) pool = [['gui', 50], ['hun', 34], ['xiao', 16], ['bao', 0], ['yi', 0], ['lie', 0]];
+    else pool = [['gui', 60], ['hun', 40], ['xiao', 0], ['bao', 0], ['yi', 0], ['lie', 0]];
+    var sum = 0, i;
+    for (i = 0; i < pool.length; i++) sum += pool[i][1];
+    var r = Math.random() * sum;
+    for (i = 0; i < pool.length; i++) {
+      r -= pool[i][1];
+      if (r <= 0 && pool[i][1] > 0) return pool[i][0];
+    }
     return 'gui';
   }
 
@@ -267,8 +283,42 @@
   var yao = 0;            // 药材
   var fu = 0;             // 符
   var fuMax = 3;
+  var dao = 0;            // 道行：点修为树的花销，和斩力用的「修为」分开
+  var daoGot = {};        // 已点的树节点
   var yaoqi = 0;          // 山外妖气：决定今晚来不来妖
   var shi = 3;            // 时辰
+  var gear = { jian: 0, deng: 0, fu: 0 };   // 器物等级：采来的药有第二个去处
+  /* 修为树：三条线各两级，后一级要前一级。花道行，不动修为，所以不会越点越弱 */
+  var DAO_NODES = [
+    { id: 'liren',     name: '利 刃', line: 0, need: 30, req: null,       desc: '斩力再进一成五' },
+    { id: 'changgeng', name: '长 庚', line: 0, need: 60, req: 'liren',    desc: '剑气穿透不再衰减' },
+    { id: 'houyou',    name: '厚 油', line: 1, need: 30, req: null,       desc: '夜战灯油 +15' },
+    { id: 'bumie',     name: '不 灭', line: 1, need: 60, req: 'houyou',   desc: '护灯符多守三息' },
+    { id: 'tongyou',   name: '通 幽', line: 2, need: 30, req: null,       desc: '符匣多一枚' },
+    { id: 'leidong',   name: '雷 动', line: 2, need: 60, req: 'tongyou',  desc: '雷多劈两只' }
+  ];
+  var DAO_LINES = ['剑', '灯', '符'];
+
+  function daoReady(nd) {
+    if (daoGot[nd.id]) return false;
+    if (nd.req && !daoGot[nd.req]) return false;
+    return dao >= nd.need;
+  }
+  function pickDao(nd) {
+    if (daoGot[nd.id]) { say('这一点已经通了'); sfx.deny(); return false; }
+    if (nd.req && !daoGot[nd.req]) { say('先把' + (DAO_NODES.filter(function (x) { return x.id === nd.req; })[0] || {}).name + '点出来'); sfx.deny(); return false; }
+    if (dao < nd.need) { say('道行不够　' + nd.name + ' 要 ' + nd.need); sfx.deny(); return false; }
+    dao -= nd.need;
+    daoGot[nd.id] = 1;
+    if (nd.id === 'tongyou') fuMax = 4;   // 通幽当场多一格符匣
+    say('通' + nd.name + '　' + nd.desc);
+    sfx.gain();
+    return true;
+  }
+
+  var gearMenu = false;                     // 造器面板开着没有
+  var taskMenu = false;                     // 签到与任务面板开着没有
+  var daoMenu = false;                      // 修为树面板开着没有
   var sel = -1;           // 选中今晚守的域
   var domains = [];
   var night = null;
@@ -279,7 +329,8 @@
   var shake = 0;
   var flash = 0;
   var fuCd = 0;   // 符的冷却，秒。放一次烧一段时间，白天也在走
-  var buffTip = '', buffTipT = 0;   // 入夜时报一下这座域的驻场之利
+  var fuSel = 'lei';   // 当前选中的符：同一个符匣，四种用法
+  var buffTip = '', buffTip2 = '', buffTipT = 0;   // 入夜时报一下驻场之利与天气，上下两行
   var actPress = { i: -1, t: 0 };   // 修/炼/采 按下去的那一下
   var tAll = 0;           // 全局时间（呼吸动画）
   var fps = 0, fpsFrames = 0, fpsAccum = 0, lastTime = 0;
@@ -288,6 +339,7 @@
   var keys = Object.create(null);
   var joystick = null;
   var aiMove = { x: 0, y: 0 };
+  var aiFuN = 0;          // 自动机放符的轮换计数
   var aiT = 0;
 
   /* 4. AUDIO */
@@ -310,7 +362,7 @@
       masterGain.gain.value = 0.85;
       masterGain.connect(audio.destination);
       bgmBus = audio.createGain();
-      bgmBus.gain.value = 0.26;
+      bgmBus.gain.value = 0.9;
       bgmBus.connect(masterGain);
     } catch (e) { masterGain = null; bgmBus = null; }
   }
@@ -412,12 +464,46 @@
       tone(520 + Math.min(n, 6) * 80, 0.07, 'triangle', 0.035, 820);
     },
     hit: function () { if (!sfxGate('hit', 320)) return; tone(120, 0.30, 'sawtooth', 0.07, 55); },
+    /* 四张符四种声势：雷是炸开的，定是收住的，火是窜起来的，护是罩下来的 */
     talisman: function () {
-      if (!sfxGate('fu', 300)) return;
+      if (!sfxGate('fu_lei', 300)) return;
       duckBgm();
       noise(0.55, 0.30, 160, 4200);
       tone(58, 0.50, 'sine', 0.10, 34);
       setTimeout(function () { noise(0.35, 0.18, 300, 6000); }, 90);
+    },
+    fuDing: function () {
+      if (!sfxGate('fu_ding', 300)) return;
+      duckBgm();
+      // 一记清磬，紧接一下往下砸的闷响：镇住
+      tone(1180, 0.42, 'triangle', 0.055, 880);
+      tone(590, 0.30, 'sine', 0.035, 560);
+      setTimeout(function () {
+        tone(150, 0.26, 'square', 0.045, 70);
+        noise(0.10, 0.10, 300, 2600);
+      }, 60);
+    },
+    fuHuo: function () {
+      if (!sfxGate('fu_huo', 300)) return;
+      duckBgm();
+      // 火：高频「呼」地窜起来 + 一串噼啪。刻意不用低频轰鸣，否则和雷分不开
+      noise(0.55, 0.20, 1800, 9000);
+      tone(760, 0.34, 'triangle', 0.030, 1240);
+      setTimeout(function () { noise(0.30, 0.14, 2600, 10000); }, 70);
+      for (var i = 0; i < 7; i++) {
+        (function (d) {
+          setTimeout(function () { noise(0.035, 0.09, 3000, 12000); }, 120 + d);
+        })(Math.random() * 420);
+      }
+    },
+    fuHu: function () {
+      if (!sfxGate('fu_hu', 300)) return;
+      duckBgm();
+      // 铜钟落罩：基音加两个泛音，尾巴拖长
+      tone(196, 0.95, 'sine', 0.085, 196);
+      tone(392, 0.70, 'sine', 0.04, 386);
+      tone(588, 0.45, 'triangle', 0.02, 580);
+      noise(0.30, 0.07, 200, 1800);
     },
     win: function () { tone(523, 0.14, 'sine', 0.06); setTimeout(function () { tone(784, 0.22, 'sine', 0.06); }, 130); },
     lose: function () { tone(300, 0.5, 'sawtooth', 0.06, 70); }
@@ -474,6 +560,20 @@
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       node.connect(g);
       g.connect(bgmBus || audio.destination);
+      // 手机小喇叭放不出 200Hz 以下的低频，铺底补一层高八度，不然开到最大也听不见
+      if (freq < 180 && dur > 1.0) {
+        var h = audio.createOscillator();
+        var hg = audio.createGain();
+        h.type = 'triangle';
+        h.frequency.setValueAtTime(freq * 2, t0);
+        hg.gain.setValueAtTime(0.0001, t0);
+        hg.gain.exponentialRampToValueAtTime(vol * 0.55, t0 + 0.06);
+        hg.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.8);
+        h.connect(hg);
+        hg.connect(bgmBus || audio.destination);
+        h.start(t0);
+        h.stop(t0 + dur + 0.03);
+      }
       osc.start(t0);
       osc.stop(t0 + dur + 0.03);
     } catch (e) {}
@@ -496,7 +596,7 @@
     var quiet = document.hidden || paused || showTutorial;
     if (bgmBus) {
       if (bgmDuck > 0) bgmDuck = Math.max(0, bgmDuck - 0.02);
-      var target = quiet ? 0 : 0.26 * (1 - bgmDuck * 0.7);
+      var target = quiet ? 0 : 0.9 * (1 - bgmDuck * 0.7);
       var cur = bgmBus.gain.value;
       if (Math.abs(cur - target) > 0.004) bgmBus.gain.setTargetAtTime(target, audio.currentTime, 0.06);
     }
@@ -560,9 +660,21 @@
     seg = 'day';
     day = 1;
     you = 100;
-    xiu = 0;
-    yao = 2;
-    fu = 0;
+    fuMax = 3;      // 通幽会加一枚，先复位再算开局符数
+    // 签到与任务攒下的，开局一并到账；符满了就留到下一局
+    xiu = bank.xiu | 0;
+    yao = 1 + (bank.yao | 0);
+    var bf = bank.fu | 0;
+    fu = Math.min(fuMax, bf);
+    bank = { yao: 0, fu: Math.max(0, bf - fu), xiu: 0, you: 0 };
+    saveGame();
+    fuSel = 'lei';
+    gear = { jian: 0, deng: 0, fu: 0 };
+    gearMenu = false;
+    taskMenu = false;
+    daoMenu = false;
+    dao = 0;
+    daoGot = {};
     yaoqi = 2;      // 山外本来就有妖气，不是从零开始
     shi = R.dayShi;
     sel = -1;
@@ -589,32 +701,77 @@
   }
 
   /* 演练关：一堂课一个动作，学会了才往下走 */
+  /* 教程版本号由提示文字自己算出来：改了任何一句，老玩家都会重看 */
+  var TUT_VER = null;
+  function tutVersion() {
+    if (TUT_VER) return TUT_VER;
+    var s = '';
+    for (var i = 0; i < TUT_STEPS.length; i++) s += TUT_STEPS[i].txt;
+    var h = 0;
+    for (var j = 0; j < s.length; j++) h = (h * 31 + s.charCodeAt(j)) | 0;
+    TUT_VER = 'v' + TUT_STEPS.length + '-' + Math.abs(h).toString(36);
+    return TUT_VER;
+  }
   var tut = { on: false, done: false, step: 0, mv: 0, sw: 0, fu: 0, kill: 0, t: 0 };
-  try { tut.done = localStorage.getItem('cm_tut_done') === '1'; } catch (e) {}
 
   var TUT_STEPS = [
-    { txt: '这是长明灯。它灭了，山门就破了', hl: 'lamp' },
-    { txt: '拖动左下的摇杆，走一圈', hl: 'joy' },
-    { txt: '点右下的桃木剑，放剑气', hl: 'sword' },
-    { txt: '点符纸，召五雷正法', hl: 'fu' },
-    { txt: '妖来了——用剑气斩了它，别让它碰灯', hl: 'lamp' }
+    { seg: 'day', hl: 'domains', txt: '五座域绕着长明灯。灰掉的，是已经丢了的' },
+    { seg: 'day', hl: 'xiu', txt: '点「修」：静坐养气。修为涨剑气，但会招来妖' },
+    { seg: 'day', hl: 'lian', txt: '点「炼」：炼丹化符。一张符，底下有四张符牌' },
+    { seg: 'day', hl: 'cai', txt: '点「采」：出域采药。药材压妖气，也是修和炼的本钱' },
+    { seg: 'day', hl: 'buff', txt: '五座域各有一份驻场之利，守哪座吃哪座' },
+    { seg: 'day', hl: 'night', txt: '选好一座域，点「入夜」去守它' },
+    { seg: 'night', hl: 'lamp', txt: '这是长明灯。它灭了，山门就破了' },
+    { seg: 'night', hl: 'joy', txt: '拖动左下的摇杆，走一圈' },
+    { seg: 'night', hl: 'sword', txt: '点右下的桃木剑，放剑气' },
+    { seg: 'night', hl: 'fu', txt: '点符纸放符。右下四张符牌，换一张换一种' },
+    { seg: 'night', hl: 'lamp2', txt: '妖来了——用剑气斩了它，别让它碰灯' }
   ];
 
+  var TUT_NIGHT0 = 6;   // 从这一步起进夜战
+
+  var TUT_BUFFS = [
+    ['药圃', '草药养人，罡气自己慢慢回来'],
+    ['丹房', '符火在此，符的冷却减半'],
+    ['剑冢', '剑气多一道，威力加三成'],
+    ['山门', '门前一圈火墙，妖踏进来就烧'],
+    ['祭坛', '符咒在此，效果翻倍']
+  ];
+
+  // 步骤表立好之后再读存档，否则算版本号时表还是空的
+  try { tut.done = localStorage.getItem('cm_tut_v') === tutVersion(); } catch (e) {}
+
   function startTut() {
+    tut.on = true;
+    tut.step = 0;
+    tut.mv = 0; tut.sw = 0; tut.fu = 0; tut.kill = 0;
+    tut.t = 0;
+    seg = 'day';
+    sel = -1;
+    shi = 3;
+    yao = 2;
+    xiu = 0;
+    fu = 0;   // 空着才有得炼
+    fuCd = 0;
+    night = null;
+    paused = false;
+    showTutorial = false;
+    emitPhase();
+  }
+
+  /* 演练专用的那一夜：只有一只靶子，不影响正式战局 */
+  function startTutNight() {
+    sel = 0;
     buildNight(domains[0]);
     night.total = 1;
-    night.ehp = 0.55;
+    night.ehp = 0.5;
     night.spawnEvery = 99;
     night.spawnT = 99;
     night.blades.length = 0;
     night.monsters.length = 0;
     seg = 'night';
-    tut.on = true;
-    tut.step = 0;
-    tut.mv = 0; tut.sw = 0; tut.fu = 0; tut.kill = 0;
+    tut.step = TUT_NIGHT0;
     tut.t = 0;
-    paused = false;
-    showTutorial = false;
     emitPhase();
   }
 
@@ -622,13 +779,29 @@
     tut.step++;
     tut.t = 0;
     sfx.gain();
-    if (tut.step >= TUT_STEPS.length) finishTut();
+    // 白天这几课不真的耗资源，走完一课就把时辰和药材补回来
+    if (tut.step <= TUT_NIGHT0) {
+      shi = 3;
+      if (yao < 2) yao = 2;
+      // 符留到「炼」那一课之后再补满，否则没东西可炼
+      if (tut.step >= 3) { fu = fuMax; fuCd = 0; }
+    }
+    if (tut.step >= TUT_STEPS.length) {
+      // 提示到此为止：撤掉暗色与高亮，放开刷怪，让玩家自己守完这一关
+      tut.freePlay = true;
+      night.spawnEvery = 0.95;
+      night.spawnT = 0.6;
+      night.total = 4;
+      night.killed = 0;
+      say('自己守一关　守住就算出师');
+      return;
+    }
   }
 
   function finishTut() {
     tut.on = false;
     tut.done = true;
-    try { localStorage.setItem('cm_tut_done', '1'); } catch (e) {}
+    try { localStorage.setItem('cm_tut_v', tutVersion()); } catch (e) {}
     tut.step = 0;
     resetGame();
     say('演练完毕　开始守夜');
@@ -646,17 +819,151 @@
   /** 修为的收益递减：越往后每次打坐加得越少。 */
   function xiuGain() { return Math.max(2, 7 - Math.floor(xiu / 10)); }
 
+  /* 器物：三件各一条线，花药材当场造、永久生效。药就这么多，造器就要少修少炼。 */
+  var GEAR_DEF = {
+    jian: { t: '剑', max: 3, cost: [4, 7, 10] },
+    deng: { t: '灯', max: 3, cost: [4, 7, 10] },
+    fu:   { t: '符', max: 3, cost: [4, 7, 10] }
+  };
+  var GEAR_ORDER = ['jian', 'deng', 'fu'];
+
+  /* 器物在某一级的效果，一句话 */
+  function gearSubAt(k, lv) {
+    if (k === 'jian') return '斩力 +' + (lv * 6) + '%';
+    if (k === 'deng') return '灯油 +' + (lv * 10);
+    return '符冷 −' + Math.round(lv * 8) + '%';
+  }
+  function gearSub(k) { return gearSubAt(k, gear[k]); }
+
+  function makeGear(k) {
+    if (phase !== 'playing' || seg !== 'day' || tut.on) return false;
+    var g = GEAR_DEF[k];
+    if (!g) return false;
+    var lv = gear[k];
+    if (lv >= g.max) { say('这件已经造到顶了'); sfx.deny(); return false; }
+    var cost = g.cost[lv];
+    if (yao < cost) { say('药材不够　' + g.t + '要 ' + cost + ' 份'); sfx.deny(); return false; }
+    yao -= cost;
+    gear[k]++;
+    say('造' + g.t + '　' + gearSub(k) + '　药 -' + cost);
+    sfx.gain();
+    return true;
+  }
+
+  /* ── 生涯：签到与任务。跨局累计，存在 localStorage ── */
+  var SAVE_KEY = 'cm_save_v1';
+  var stats = { kill: 0, dmg: 0, nights: 0, fuKill: 0 };   // 累计战绩
+  var bank = { yao: 0, fu: 0, xiu: 0, you: 0 };             // 已领但还没落到局里的奖励
+  var claimed = {};                                        // 已领的任务 id
+  var signLast = '', signStreak = 0;
+
+  /* 任务：累计型，领过一次就不再给 */
+  var QUESTS = [
+    { id: 'q1', name: '斩妖百只', key: 'kill',   need: 100,  rw: { yao: 6 },       rwText: '药 +6' },
+    { id: 'q2', name: '伤及千钧', key: 'dmg',    need: 8000, rw: { xiu: 30 },      rwText: '修 +30' },
+    { id: 'q3', name: '守夜七回', key: 'nights', need: 7,    rw: { yao: 8 },       rwText: '药 +8' },
+    { id: 'q4', name: '符下亡魂', key: 'fuKill', need: 40,   rw: { fu: 3 },        rwText: '符 +3' },
+    { id: 'q5', name: '斩妖千只', key: 'kill',   need: 1000, rw: { yao: 30, xiu: 60 }, rwText: '药 +30　修 +60' },
+    { id: 'q6', name: '守满廿一夜', key: 'nights', need: 21, rw: { yao: 20, fu: 3 }, rwText: '药 +20　符 +3' }
+  ];
+
+  /* 签到：连续七天一轮，断了从头来 */
+  var SIGN_REWARDS = [
+    { yao: 2 }, { yao: 3 }, { fu: 1 }, { xiu: 10 }, { yao: 5 }, { fu: 2 }, { yao: 6 }
+  ];
+  function signRewardText(r) {
+    var p = [];
+    if (r.you) p.push('油 +' + r.you);
+    if (r.yao) p.push('药 +' + r.yao);
+    if (r.fu) p.push('符 +' + r.fu);
+    if (r.xiu) p.push('修 +' + r.xiu);
+    return p.join('　');
+  }
+
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+
+  function loadSave() {
+    try {
+      var raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      if (o && o.stats) {
+        stats.kill = o.stats.kill | 0;
+        stats.dmg = o.stats.dmg | 0;
+        stats.nights = o.stats.nights | 0;
+        stats.fuKill = o.stats.fuKill | 0;
+      }
+      if (o && o.bank) {
+        bank.yao = o.bank.yao | 0; bank.fu = o.bank.fu | 0;
+        bank.xiu = o.bank.xiu | 0; bank.you = o.bank.you | 0;
+      }
+      if (o && o.claimed) claimed = o.claimed;
+      if (o && o.signLast) signLast = String(o.signLast);
+      if (o && o.signStreak) signStreak = o.signStreak | 0;
+    } catch (e) { /* 存档坏了就当没有，不能拦着人玩 */ }
+  }
+  function saveGame() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        stats: stats, bank: bank, claimed: claimed,
+        signLast: signLast, signStreak: signStreak
+      }));
+    } catch (e) {}
+  }
+
+  /* 任务够不够、领没领 */
+  function questReady(q) {
+    if (claimed[q.id]) return false;
+    return (stats[q.key] | 0) >= q.need;
+  }
+  function claimQuest(q) {
+    if (!questReady(q)) { sfx.deny(); return false; }
+    claimed[q.id] = 1;
+    for (var k in q.rw) { if (q.rw.hasOwnProperty(k)) bank[k] = (bank[k] | 0) + q.rw[k]; }
+    saveGame();
+    say('已领　' + q.name + '　' + q.rwText + '（下局开局到账）');
+    sfx.gain();
+    return true;
+  }
+
+  function canSignToday() { return signLast !== todayKey(); }
+  function doSign() {
+    if (!canSignToday()) { say('今日已签'); sfx.deny(); return false; }
+    var idx = signStreak % SIGN_REWARDS.length;
+    var r = SIGN_REWARDS[idx];
+    for (var k in r) { if (r.hasOwnProperty(k)) bank[k] = (bank[k] | 0) + r[k]; }
+    signStreak = (signStreak | 0) + 1;
+    signLast = todayKey();
+    saveGame();
+    say('签到　第 ' + signStreak + ' 天　' + signRewardText(r));
+    sfx.gain();
+    return true;
+  }
+
+  /* 累积战绩：伤害在打的时候加，击杀与守夜在结算时加 */
+  function addDmg(n, v) { n.dmgDealt = (n.dmgDealt || 0) + v; }
+  function noteFuKill(n) { n.fuKills = (n.fuKills || 0) + 1; }
+
   function doAct(kind) {
     if (phase !== 'playing' || seg !== 'day') return false;
+    // 演练中只认当前这一课该按的那颗，点错不消耗时辰
+    if (tut.on) {
+      var tst = TUT_STEPS[tut.step];
+      if (!tst || tst.hl !== kind) return false;
+    }
     if (shi <= 0) { say('时辰已尽'); sfx.deny(); return false; }
     if (kind === 'xiu') {
       if (yao < 1) { say('无药引，静不下来'); sfx.deny(); return false; }
       var g = xiuGain();
       yao--;
       xiu += g;
+      dao += g;      // 同样的气，一半长力，一半长见识：道行专门用来点树
       yaoqi = clamp(yaoqi + 1, 0, YAO_MAX);
       shi--;
-      say('静坐养气　修 +' + g + '　药 -1　妖气 +1');
+      say('静坐养气　修 +' + g + '　道行 +' + g + '　药 -1　妖气 +1');
       sfx.gain();
     } else if (kind === 'lian') {
       if (fu >= fuMax) { say('符已满，先用了再说'); sfx.deny(); return false; }
@@ -668,7 +975,7 @@
     } else if (kind === 'cai') {
       var risk = grayCount() * 0.16;
       shi--;
-      yaoqi = clamp(yaoqi - 2, 0, YAO_MAX);
+      yaoqi = clamp(yaoqi - 1, 0, YAO_MAX);
       if (Math.random() < risk) {
         you = Math.max(1, you - 6);
         yao += 1;
@@ -746,6 +1053,11 @@
 
   function startNight(forceSel) {
     if (phase !== 'playing' || seg !== 'day') return;
+    gearMenu = false;
+    taskMenu = false;
+    daoMenu = false;
+    // 演练期间不走正常的入夜，只走演练自己那一关
+    if (tut.on) return;
     var idx = (typeof forceSel === 'number') ? forceSel : sel;
     if (idx < 0 || !domains[idx]) idx = pickBestDomain();
     if (idx < 0) { endGame(false); return; }
@@ -758,7 +1070,9 @@
     }
     seg = 'night';
     buildNight(domains[idx]);
+    if (tut.on && tut.step === TUT_NIGHT0 - 1) { tut.step = TUT_NIGHT0; tut.t = 0; }
     buffTip = BUFF_TEXT[domains[idx].id] || '';
+    buffTip2 = (night && WEATHER[night.weather] && WEATHER[night.weather].tip) ? WEATHER[night.weather].tip : '';
     buffTipT = 3.4;
     emitPhase();
   }
@@ -779,7 +1093,7 @@
   function nightBudget(d) {
     var q = d.gray ? 2 : d.qi;          // 灰域按两重妖气打底
     var g = grayCount();
-    var total = 10 + day * 2.1 * R.nightLen;
+    var total = Math.round(9 + Math.pow(day, 1.55) * 1.9 * R.nightLen);
     total *= (1 + q * 0.26);
     total *= (1 + g * 0.12);
     if (d.gray) total *= 1.35;          // 收复战比守成更凶
@@ -796,7 +1110,10 @@
       cx: d.x, cy: d.y,
       kind: d.id,
       lightR: R.lightR,
-      lamp: 100, lampMax: 100,
+      lamp: 80 + gear.deng * 10 + (daoGot.houyou ? 15 : 0),
+      lampMax: 80 + gear.deng * 10 + (daoGot.houyou ? 15 : 0),
+      lampShield: 0, lampShieldMax: 6,
+      hurtCd: 0,
       total: b.total, killed: 0, spawned: 0,
       ehp: b.hp,
       spawnEvery: Math.max(0.18, 0.55 - day * 0.018),
@@ -805,11 +1122,13 @@
       limit: 20 + day * 1.2,
       monsters: [],
       blades: [],
+      fires: [],
       fx: [],
       player: { x: d.x, y: d.y + 95, vx: 0, vy: 0, hurt: 0, dir: 'down', aimAng: Math.PI / 2, holding: 0 },
       swingCd: 0, swingT: 0, swingR: 0,
       hp: 100, hpMax: 100,
       hitstop: 0, combo: 0, comboT: 0,
+      dmgDealt: 0, fuKills: 0,
       dmg: 8 + xiu * 0.42,
       hurtFlash: 0,
       done: false
@@ -817,13 +1136,48 @@
     // 剑冢亮着：斩力加三成
     var jian = domains.filter(function (x) { return x.id === 'jian'; })[0];
     if (jian && !jian.gray) night.dmg *= 1.3;
+    // 器物：剑每级加六分斩力
+    night.dmg *= 1 + gear.jian * 0.06;
+    if (daoGot.liren) night.dmg *= 1.15;
+
+    // 天气：同一座域，不同的夜里是不同的仗
+    night.weather = pickWeather();
+    if (night.weather === 'fog') {
+      night.lightR *= 0.82;   // 雾里看不清，光圈收三分
+    }
+  }
+
+  /* 天气：晴、雾、阴风。前三夜一律晴，让人先熟悉守灯本身 */
+  var WEATHER = {
+    clear: { name: '晴',   tip: '' },
+    fog:   { name: '雾',   tip: '起雾了　光圈收三分' },
+    wind:  { name: '阴风', tip: '阴风起　妖走得更急' }
+  };
+  function pickWeather() {
+    if (day <= 3) return 'clear';
+    var r = Math.random();
+    if (r < 0.44) return 'clear';
+    if (r < 0.75) return 'fog';
+    return 'wind';
   }
 
   /* 夜战开始后的一层层判定 */
   function finishNight(win) {
     if (!night || night.done) return;
+    // 出师那一关守完，直接结业，不进正常的黎明结算
+    if (tut.on && tut.freePlay) {
+      tut.freePlay = false;
+      finishTut();
+      return;
+    }
     night.done = true;
     dawnLines = [];
+    // 一生的账：这一夜打死多少、打疼多少、守了几夜、符下亡魂几个
+    stats.kill += night.killed | 0;
+    stats.dmg += Math.round(night.dmgDealt || 0);
+    stats.fuKill += night.fuKills | 0;
+    stats.nights += 1;
+    saveGame();
     var d = domains[sel];
     if (win) {
       d.qi = 0;
@@ -936,17 +1290,21 @@
   function spawnMonster(n) {
     var a = rand(0, TAU);
     var rr = n.lightR + rand(-10, 45);
-    // 四成是扑人的：只认你，把你撞开；六成是咬灯的：不理你，直接啃灯。
-    var lunge = Math.random() < 0.4;
     var kind = pickMonsterKind();
     var kc = MONSTER_KIND[kind];
+    // 翼与爆只认灯，裂只认人，其余四成扑人六成咬灯
+    var lunge = kind === 'lie' ? true
+      : (kind === 'yi' || kind === 'bao') ? false
+      : (Math.random() < 0.4);
     var hp = Math.round(n.ehp * kc.hp);
+    var msp = (lunge ? rand(60, 84) : rand(46, 66)) * kc.sp + day * 0.95;
+    if (n.weather === 'wind') msp *= 1.18;
     var m = {
       x: n.cx + Math.cos(a) * rr,
       y: n.cy + Math.sin(a) * rr,
       type: kind,
       hp: hp, maxHp: hp,
-      sp: (lunge ? rand(60, 84) : rand(46, 66)) * kc.sp + day * 0.95,
+      sp: msp,
       wob: rand(0, TAU),
       kind: lunge ? 'lunge' : 'bite',
       pause: 0, huntT: 0,
@@ -956,21 +1314,42 @@
     return m;
   }
 
+  /* 裂死时炸成两只小鬼。小妖不算今晚的名额，所以不碰 killed/total。 */
+  function splitMonster(n, m) {
+    for (var i = 0; i < 2; i++) {
+      var ang = rand(0, TAU);
+      var hp = Math.max(6, Math.round(n.ehp * 0.45));
+      n.monsters.push({
+        x: m.x + Math.cos(ang) * 16,
+        y: m.y + Math.sin(ang) * 16,
+        type: 'gui',
+        hp: hp, maxHp: hp,
+        sp: 82 + day * 0.9,
+        wob: rand(0, TAU),
+        kind: 'lunge',
+        pause: 0.3, huntT: 0,
+        hit: 0, kx: Math.cos(ang) * 110, ky: Math.sin(ang) * 110,
+        dying: 0, r: 17, minion: true
+      });
+    }
+  }
+
   /* 每座域夜里的驻场之利，开场念一句 */
   var BUFF_TEXT = {
     yao:  '药圃：草药养人，罡气自复',
     dan:  '丹房：符火在此，冷却减半',
     jian: '剑冢：剑气多一道，威力加三成',
     shan: '山门：门前火墙，妖入即焚',
-    ji:   '祭坛：雷法加威，波及更广'
+    ji:   '祭坛：符咒在此，效果翻倍'
   };
 
   /* 连击进入狂暴：一阶加力加速，二阶多一道剑气，三阶自动落雷。阶段累加不重置 */
+  /* 连击只增不减（每夜重来），所以门槛比"会消失"那版高：一阶要杀满十八只 */
   function rageStage(n) {
     var c = (n && n.combo) || 0;
-    if (c >= 30) return 3;
-    if (c >= 18) return 2;
-    if (c >= 8) return 1;
+    if (c >= 64) return 3;
+    if (c >= 36) return 2;
+    if (c >= 18) return 1;
     return 0;
   }
   function rageDmgMul(st) { return st >= 3 ? 2.03 : (st >= 2 ? 1.62 : (st >= 1 ? 1.35 : 1)); }
@@ -1013,7 +1392,116 @@
     sfx.slash();
   }
 
-  function castFu(n, free) {
+  /* 一个符匣，四种用法。选哪张，就是选这一刻最急的是什么。
+     都在同一炉里烧、共用一道冷却：切换不能刷符。 */
+  var FU_KIND = {
+    lei:  { glyph: '雷', name: '五雷正法', cost: 1, cd: 10 },
+    ding: { glyph: '定', name: '定身符',   cost: 1, cd: 13 },
+    huo:  { glyph: '火', name: '火符',     cost: 1, cd: 15 },
+    hu:   { glyph: '护', name: '护灯符',   cost: 2, cd: 20 }
+  };
+  var FU_ORDER = ['lei', 'ding', 'huo', 'hu'];
+
+  /* 四张符压屏时的三色：外描边、内描边、字面 */
+  var FU_LOOK = {
+    lei:  { out: 'rgba(60,120,205,0.95)',  in: 'rgba(150,215,255,0.9)',  ink: '#ffffff' },
+    ding: { out: 'rgba(32,118,116,0.95)',  in: 'rgba(150,232,222,0.9)',  ink: '#eafffb' },
+    huo:  { out: 'rgba(176,62,26,0.95)',   in: 'rgba(255,170,96,0.9)',   ink: '#fff4de' },
+    hu:   { out: 'rgba(156,110,26,0.95)',  in: 'rgba(255,226,150,0.9)',  ink: '#fffaea' }
+  };
+
+  /* 圈里能下手的妖，按离灯远近排 */
+  function fuTargets(n) {
+    var cand = [];
+    for (var i = 0; i < n.monsters.length; i++) {
+      var md = n.monsters[i];
+      if (md.dying > 0) continue;
+      var dd = dist(md.x, md.y, n.cx, n.cy);
+      if (dd <= n.lightR * 1.45) cand.push({ m: md, d: dd });
+    }
+    cand.sort(function (a, b) { return a.d - b.d; });
+    return cand;
+  }
+
+  /* 火符落点：妖最扎堆的那只脚下，但只在看得见的范围里选——火放到画面外等于没放 */
+  function densestSpot(n, cand) {
+    var near = [], i;
+    for (i = 0; i < cand.length; i++) {
+      if (cand[i].d <= n.lightR * 1.0) near.push(cand[i]);
+    }
+    if (!near.length) near = cand;
+    var best = near[0].m, bestN = -1;
+    for (i = 0; i < near.length; i++) {
+      var c = 0;
+      for (var j = 0; j < near.length; j++) {
+        if (dist(near[i].m.x, near[i].m.y, near[j].m.x, near[j].m.y) < 140) c++;
+      }
+      if (c > bestN) { bestN = c; best = near[i].m; }
+    }
+    return { x: best.x, y: best.y };
+  }
+
+  /* 按当前选中的符放。五雷的招式原样交给 castLei。 */
+  function castFu(n, free, kind) {
+    var k = free ? 'lei' : (kind || fuSel);
+    if (k === 'lei') { castLei(n, free); return; }
+    var kd = FU_KIND[k];
+    if (!free) {
+      if (fu < kd.cost) { say('符不足　' + kd.name + '要 ' + kd.cost + ' 张'); sfx.deny(); return; }
+      if (fuCd > 0) { say('符还在烧　' + Math.ceil(fuCd) + ' 息'); sfx.deny(); return; }
+    }
+    var cand = fuTargets(n);
+    // 空放白烧一张符，不如不放
+    if (!cand.length) { if (!free) { say('眼前无妖'); sfx.deny(); } return; }
+
+    if (!free) {
+      fu -= kd.cost;
+      fuCd = kd.cd * (1 - gear.fu * 0.08) * ((n.kind === 'dan') ? 0.5 : 1);
+      n.player.holding = 0.9;
+      n.fuShowK = k;
+      if (tut.on) tut.fu++;
+    }
+
+    if (k === 'ding') {
+      // 定身：圈里所有妖脚下一沉，定住两息；不伤一根毫毛。祭坛翻倍
+      var stunT = n.kind === 'ji' ? 4.4 : 2.2;
+      for (var di = 0; di < cand.length; di++) {
+        var dm = cand[di].m;
+        dm.stun = stunT;
+        dm.hit = 0.3;
+      }
+      n.fx.push({ x: n.cx, y: n.cy, life: 0.5, age: 0, kind: 'shock', r: n.lightR * 0.8 });
+      // 每只被镇住的妖脚下落一枚符印
+      for (di = 0; di < cand.length; di++) {
+        n.fx.push({ x: cand[di].m.x, y: cand[di].m.y + 12, life: 0.55, age: 0, kind: 'seal', r: 30 });
+      }
+      flash = 0.12;
+      shake = Math.min(0.5, shake + 0.06);
+      sfx.fuDing();
+      return;
+    }
+
+    if (k === 'huo') {
+      // 火符：一团火按在妖最密的地方，五息之内踩进去就烧。祭坛火力翻倍
+      var sp = densestSpot(n, cand);
+      n.fires.push({ x: sp.x, y: sp.y, r: 92, t: 5, life: 5, dps: n.kind === 'ji' ? 36 : 18 });
+      // 落地先炸开一圈火环，远处也看得见
+      n.fx.push({ x: sp.x, y: sp.y, life: 0.55, age: 0, kind: 'firering', r: 118 });
+      flash = 0.22;
+      shake = Math.min(0.5, shake + 0.12);
+      sfx.fuHuo();
+      return;
+    }
+
+    // 护灯：妖撞到灯也只被弹开，油一滴不掉。祭坛时长翻倍
+    n.lampShieldMax = (n.kind === 'ji' ? 12 : 6) + (daoGot.bumie ? 3 : 0);
+    n.lampShield = n.lampShieldMax;
+    n.fx.push({ x: n.cx, y: n.cy, life: 0.7, age: 0, kind: 'shieldring', r: n.lightR * 0.62 });
+    flash = 0.26;
+    sfx.fuHu();
+  }
+
+  function castLei(n, free) {
     if (!free) {
       if (fu <= 0) { say('无符可用'); sfx.deny(); return; }
       if (fuCd > 0) { say('符还在烧　' + Math.ceil(fuCd) + ' 息'); sfx.deny(); return; }
@@ -1028,12 +1516,13 @@
     }
     if (!cand.length) { if (!free) { say('眼前无妖'); sfx.deny(); } return; }
     cand.sort(function (a, b) { return a.d - b.d; });
-    cand = cand.slice(0, 6);
+    cand = cand.slice(0, daoGot.leidong ? 8 : 6);
 
     if (!free) {
       fu--;
-      fuCd = (n.kind === 'dan') ? 5 : 10;
+      fuCd = ((n.kind === 'dan') ? 5 : 10) * (1 - gear.fu * 0.08);
       n.player.holding = 0.9;
+      n.fuShowK = 'lei';
       if (tut.on) tut.fu++;
     }
     var bolts = [];
@@ -1050,10 +1539,11 @@
 
     function hurtOne(m, dmg) {
       m.hp -= dmg;
+      addDmg(n, dmg);
       m.hit = 0.3;
       n.fx.push({ x: m.x + rand(-8, 8), y: m.y - 16, life: 0.7, age: 0, kind: 'num', text: String(Math.round(dmg)) });
       if (m.hp <= 0 && m.dying <= 0) {
-        n.killed++;
+        if (!m.minion) { n.killed++; noteFuKill(n); }   // 裂出来的小鬼不占今晚的名额
         downed++;
         m.dying = 0.32;
         n.fx.push({ x: m.x, y: m.y, life: 0.36, age: 0, kind: 'burst', r: m.r, n: 12 });
@@ -1061,9 +1551,9 @@
       }
     }
 
-    // 落点直接吃满：祭坛加成后更狠
-    var fuMain = n.kind === 'ji' ? 180 : 120;
-    var fuSplash = n.kind === 'ji' ? 160 : 110;
+    // 落点直接吃满：祭坛符效翻倍
+    var fuMain = n.kind === 'ji' ? 240 : 120;
+    var fuSplash = n.kind === 'ji' ? 220 : 110;
     for (var k = 0; k < cand.length; k++) {
       var m = cand[k].m;
       m.hit = 0.3;
@@ -1104,13 +1594,33 @@
     // 顿帧：砍中的一下几乎停住，再接着打——手感全靠这个
     var raw = dt;
 
-    // 演练关：一个动作学会了才解锁下一个
-    if (tut.on) {
+    // 演练关：出师那一关守住就结业
+    if (tut.on && tut.freePlay) {
+      if (n.killed >= n.total || n.lamp <= 0 || n.hp <= 0) {
+        tut.freePlay = false;
+        finishTut();
+        return;
+      }
+    }
+    if (tut.on && tut.freePlay) { /* 这一关照常打，只是不再出提示 */ }
+    else if (tut.on && tut.step >= TUT_NIGHT0) {
       tut.t += raw;
-      if (tut.step === 1 && tut.mv > 260) tutNext();
-      else if (tut.step === 2 && tut.sw >= 1) tutNext();
-      else if (tut.step === 3 && tut.fu >= 1) tutNext();
-      else if (tut.step === 4) {
+      var tk = tut.step - TUT_NIGHT0;
+      if (tk === 1 && tut.mv > 260) tutNext();
+      else if (tk === 2 && tut.sw >= 1) tutNext();
+      else if (tk === 3) {
+        // 先丢一只站着不动的靶子，符才有东西可劈
+        if (n.monsters.length === 0 && tut.t > 0.4) {
+          var tm = spawnMonster(n);
+          tm.sp = 0;
+          tm.kind = 'bite';
+          tm.hp = tm.maxHp = 9999;
+        }
+        if (tut.fu >= 1) {
+          if (n.monsters[0]) { n.monsters[0].hp = 45; n.monsters[0].maxHp = 45; }
+          tutNext();
+        }
+      } else if (tk === 4) {
         if (n.spawnT > 90) { n.spawnEvery = 0.45; n.spawnT = 0.45; }
         if (n.killed >= 1) tutNext();
       }
@@ -1127,7 +1637,9 @@
     if (n.swingT > 0) n.swingT -= dt;
     if (p.holding > 0) p.holding -= raw;
     // 药圃：草药养人，罡气自己慢慢回来
-    if (n.kind === 'yao' && n.hp < n.hpMax) n.hp = Math.min(n.hpMax, n.hp + 1.4 * dt);
+    if (n.hurtCd > 0) n.hurtCd -= dt;
+    if (n.lampShield > 0) n.lampShield -= dt;
+    if (n.kind === 'yao' && n.hp < n.hpMax && n.hurtCd <= 0) n.hp = Math.min(n.hpMax, n.hp + 0.6 * dt);
 
     // 三阶狂暴：雷不歇，自己往下落
     if (rageStage(n) >= 3) {
@@ -1137,7 +1649,7 @@
         castFu(n, true);
       }
     }
-    if (n.comboT > 0) { n.comboT -= raw; if (n.comboT <= 0) n.combo = 0; }
+    if (n.comboT > 0) n.comboT -= raw;   // 只用来做"刚杀过"的弹跳，不再清零连击
     if (n.comboPop > 0) n.comboPop -= raw * 2.4;
 
     /* 输入 */
@@ -1167,7 +1679,7 @@
     }
     p.x += mx * sp * dt;
     p.y += my * sp * dt;
-    if (tut.on && tut.step === 1) tut.mv += (Math.abs(mx) + Math.abs(my)) * sp * dt;
+    if (tut.on && tut.step === TUT_NIGHT0 + 1) tut.mv += (Math.abs(mx) + Math.abs(my)) * sp * dt;
 
     // 只能在灯光里走
     var pd = dist(p.x, p.y, n.cx, n.cy);
@@ -1200,6 +1712,11 @@
 
       // 死了的：带着击退的惯性散开，散完才移出
       if (m.dying > 0) {
+        // 裂：刚死就炸成两只小鬼，只裂一次
+        if (m.type === 'lie' && !m.splitDone) {
+          m.splitDone = true;
+          splitMonster(n, m);
+        }
         m.dying -= dt;
         m.x += m.kx * dt;
         m.y += m.ky * dt;
@@ -1217,17 +1734,24 @@
         var mdF = dist(m.x, m.y, n.cx, n.cy);
         if (mdF > n.lightR * 0.70 && mdF < n.lightR * 1.08) {
           m.hp -= 26 * dt;
+          addDmg(n, 26 * dt);
           m.fireT = (m.fireT || 0) - dt;
           if (m.fireT <= 0) {
             m.fireT = 0.45;
             n.fx.push({ x: m.x + rand(-6, 6), y: m.y - 10, life: 0.5, age: 0, kind: 'num', text: '26' });
           }
           if (m.hp <= 0 && m.dying <= 0) {
-            n.killed++;
+            if (!m.minion) n.killed++;
             m.dying = 0.32;
             n.fx.push({ x: m.x, y: m.y, life: 0.36, age: 0, kind: 'burst', r: m.r, n: 10 });
           }
         }
+      }
+
+      // 定身符定住的：挪不动，也伤不着人
+      if (m.stun > 0) {
+        m.stun -= dt;
+        continue;
       }
 
       if (m.pause > 0) {
@@ -1249,30 +1773,87 @@
 
       // 咬灯的妖撞到灯
       if (m.kind === 'bite' && dist(m.x, m.y, n.cx, n.cy) < 26) {
-        n.lamp -= 4;
-        n.killed++;   // 撞灯的也算了结，否则这一夜永远结束不了
+        if (n.lampShield > 0) {
+          // 护灯符亮着：撞上来只被弹开，油一点不掉
+          m.pause = 0.8;
+          m.kx = (m.x - n.cx) * 3.2;
+          m.ky = (m.y - n.cy) * 3.2;
+          continue;
+        }
+        // 爆：撞上就炸，一口吃掉一大截灯油
+        n.lamp -= m.type === 'bao' ? 18 : 6;
+        // 撞灯的也算了结，否则这一夜永远结束不了（裂出来的小鬼不占名额）
+        if (!m.minion) n.killed++;
         m.dying = 0.32;
         m.kx = (m.x - n.cx) * 2.6;
         m.ky = (m.y - n.cy) * 2.6;
         n.fx.push({ x: m.x, y: m.y, life: 0.36, age: 0, kind: 'burst', r: m.r, n: 10 });
-        shake = 0.22;
+        if (m.type === 'bao') {
+          n.fx.push({ x: m.x, y: m.y, life: 0.45, age: 0, kind: 'shock', r: m.r * 4 });
+          flash = Math.max(flash, 0.22);
+          shake = Math.min(0.6, shake + 0.35);
+          n.fx.push({ x: m.x, y: m.y - 22, life: 0.8, age: 0, kind: 'num', text: '-18' });
+        } else {
+          shake = 0.22;
+        }
         sfx.hit();
         continue;
       }
-      // 撞人
-      var pdd = dist(m.x, m.y, p.x, p.y);
+      // 撞人（翼只认灯，从你头顶掠过）
+      var pdd = m.type === 'yi' ? 1e9 : dist(m.x, m.y, p.x, p.y);
       if (pdd < m.r + 16) {
         p.hurt = 0.55;
         var ax = (p.x - m.x) / Math.max(1, pdd), ay = (p.y - m.y) / Math.max(1, pdd);
         p.x += ax * 40; p.y += ay * 40;
         p.vx = 0; p.vy = 0;
         n.hurtFlash = 0.3;
+        n.hurtCd = 3;
         m.kx -= ax * 60; m.ky -= ay * 60;
         if (m.kind === 'lunge') { m.pause = 0.7; m.huntT = 0; }
         // 护体罡气：撞没了这一夜就守不住
         n.hp -= 8;
         shake = 0.18;
         if (n.hp <= 0) { n.hp = 0; finishNight(false); return; }
+      }
+    }
+
+    /* 火符烧起的那团火：踩在里头就一直掉血 */
+    for (var fi = n.fires.length - 1; fi >= 0; fi--) {
+      var fr = n.fires[fi];
+      fr.t -= dt;
+      if (fr.t <= 0) { n.fires.splice(fi, 1); continue; }
+      // 火里不停冒火星，往上游、往旁边飘
+      fr.emberT = (fr.emberT || 0) - dt;
+      if (fr.emberT <= 0) {
+        fr.emberT = 0.06;
+        n.fx.push({
+          x: fr.x + rand(-fr.r * 0.55, fr.r * 0.55),
+          y: fr.y + rand(-8, 12),
+          life: rand(0.45, 0.95), age: 0, kind: 'ember',
+          vy: rand(50, 110), vx: rand(-16, 16), r: rand(1.4, 3.2)
+        });
+      }
+      for (var fmi = 0; fmi < n.monsters.length; fmi++) {
+        var mf = n.monsters[fmi];
+        if (mf.dying > 0) continue;
+        if (dist(mf.x, mf.y, fr.x, fr.y) > fr.r + mf.r) continue;
+        mf.hp -= fr.dps * dt;
+        addDmg(n, fr.dps * dt);
+        mf.fireT = (mf.fireT || 0) - dt;
+        if (mf.fireT <= 0) {
+          mf.fireT = 0.6;
+          n.fx.push({ x: mf.x + rand(-6, 6), y: mf.y - 10, life: 0.5, age: 0, kind: 'num', text: String(Math.round(fr.dps)) });
+        }
+        if (mf.hp <= 0 && mf.dying <= 0) {
+          if (!mf.minion) { n.killed++; noteFuKill(n); }
+          mf.dying = 0.32;
+          n.fx.push({ x: mf.x, y: mf.y, life: 0.36, age: 0, kind: 'burst', r: mf.r, n: 10 });
+          n.fx.push({ x: mf.x, y: mf.y, life: 0.30, age: 0, kind: 'shock', r: mf.r * 2.2 });
+          n.combo++;
+          n.comboPop = 0.30;
+          n.comboT = 0.75;
+          if (n.combo >= 2) sfx.combo(n.combo);
+        }
       }
     }
 
@@ -1290,19 +1871,20 @@
         if (dist(b.x, b.y, m2.x, m2.y) > b.r + m2.r) continue;
         b.hits.push(m2);
         m2.hp -= b.dmg;
+        addDmg(n, b.dmg);
         m2.hit = 0.18;
         m2.kx += Math.cos(b.ang) * 80;
         m2.ky += Math.sin(b.ang) * 80;
         n.fx.push({ x: m2.x + rand(-9, 9), y: m2.y - 16, life: 0.62, age: 0, kind: 'num', text: String(Math.round(b.dmg)) });
         if (m2.hp <= 0) {
-          n.killed++;
+          if (!m2.minion) n.killed++;
           m2.dying = 0.32;
           n.fx.push({ x: m2.x, y: m2.y, life: 0.36, age: 0, kind: 'burst', r: m2.r, n: 12 });
           n.fx.push({ x: m2.x, y: m2.y, life: 0.30, age: 0, kind: 'shock', r: m2.r * 2.2 });
           n.hitstop = 0.05;
           shake = Math.min(0.45, shake + 0.10);
           flash = Math.max(flash, 0.08);
-          b.dmg *= 0.72;              // 穿过去之后这一路就弱了
+          b.dmg *= daoGot.changgeng ? 1 : 0.58;   // 穿过去之后这一路就弱了（长庚点出来就不衰减）
           sfx.kill();
           n.combo++;
           n.comboPop = 0.30;
@@ -1315,6 +1897,12 @@
     /* 特效 */
     for (i = n.fx.length - 1; i >= 0; i--) {
       n.fx[i].age += dt;
+      // 会飞的（火星）按自己的速度飘
+      if (n.fx[i].vy || n.fx[i].vx) {
+        n.fx[i].x += (n.fx[i].vx || 0) * dt;
+        n.fx[i].y -= (n.fx[i].vy || 0) * dt;
+        n.fx[i].vy = (n.fx[i].vy || 0) + 60 * dt;   // 越飘越慢，最后落回去
+      }
       if (n.fx[i].age >= n.fx[i].life) n.fx.splice(i, 1);
     }
 
@@ -1325,7 +1913,7 @@
     }
     // 兜底：天亮前还没清完的，一口气涌到灯前
     if (n.t > n.limit) {
-      n.lamp -= 4 * n.monsters.length;
+      n.lamp -= 6 * n.monsters.length;
       n.monsters.length = 0;
       n.killed = n.total;
       if (n.lamp <= 0) { n.lamp = 0; finishNight(false); return; }
@@ -1354,6 +1942,21 @@
     g.textBaseline = 'middle';
     g.fillStyle = color;
     g.fillText(t, x, y);
+  }
+
+  /* 只往当前路径里加一个圆角矩形，不 beginPath —— 挖洞时要用 */
+  function roundRectPath(g, x, y, w, h, r) {
+    var rr = Math.min(r, w / 2, h / 2);
+    g.moveTo(x + rr, y);
+    g.lineTo(x + w - rr, y);
+    g.arcTo(x + w, y, x + w, y + rr, rr);
+    g.lineTo(x + w, y + h - rr);
+    g.arcTo(x + w, y + h, x + w - rr, y + h, rr);
+    g.lineTo(x + rr, y + h);
+    g.arcTo(x, y + h, x, y + h - rr, rr);
+    g.lineTo(x, y + rr);
+    g.arcTo(x, y, x + rr, y, rr);
+    g.closePath();
   }
 
   function roundRect(g, x, y, w, h, r) {
@@ -1973,6 +2576,9 @@
     drawDayWorld();
     drawDayHUD();
     drawScrollFrame();   // 装裱得最后压上去，不然被纸色和山盖掉
+    if (gearMenu) drawGearMenu();
+    if (taskMenu) drawTaskMenu();
+    if (daoMenu) drawDaoMenu();
   }
 
   function drawDayWorld() {
@@ -2045,10 +2651,12 @@
       { k: '山外妖气', v: yaoqi, c: yaoqi >= YAO_ATK ? '#b8452f' : '#9a8a72' }
     ];
     for (var i = 0; i < items.length; i++) {
-      var cx = W / 2 + (i - 1.5) * 152;
+      var cx = W / 2 + (i - 1.5) * 132;
       inkText(ctx, items[i].k, cx, ry, 16, '#8a7a60', 'center', '', false);
       inkText(ctx, String(items[i].v), cx, ry + 28, 28, items[i].c, 'center', 'bold', true);
     }
+    // 道行挂在修为底下：一半的气长力，一半长见识
+    inkText(ctx, '道行 ' + dao, W / 2 - 198, ry + 54, 14, '#7d8a5e', 'center', '', false);
 
     // 时辰：三个点居中，不写字，免得和域标签挤成一行
     var sy = 938;
@@ -2105,6 +2713,45 @@
       a.rect = { x: x, y: btnY, w: btnW, h: btnH };
     }
 
+    var canGear = false;
+    for (i = 0; i < GEAR_ORDER.length; i++) {
+      var gk0 = GEAR_ORDER[i], gl0 = gear[gk0];
+      if (gl0 < GEAR_DEF[gk0].max && yao >= GEAR_DEF[gk0].cost[gl0]) canGear = true;
+    }
+    var canTask = canSignToday();
+    for (i = 0; i < QUESTS.length; i++) {
+      if (questReady(QUESTS[i])) canTask = true;
+    }
+    // 三枚事务签：竖排在右侧，有事可做就点一颗朱砂、左边立一道朱线
+    var canDao = false;
+    for (i = 0; i < DAO_NODES.length; i++) {
+      if (daoReady(DAO_NODES[i])) canDao = true;
+    }
+    var chips = [
+      { k: 'task', label: '事 务', lit: canTask },
+      { k: 'dao', label: '道 行', lit: canDao },
+      { k: 'gear', label: '造 器', lit: canGear }
+    ];
+    // 宽度收着点：右边让开装裱内框（W-23），左边让开「山外妖气」的数字
+    var chipW = 104, chipH = 38, chipX = W - chipW - 30, chipY0 = 236;
+    for (i = 0; i < chips.length; i++) {
+      var chY = chipY0 + i * (chipH + 8);
+      roundRect(ctx, chipX, chY, chipW, chipH, 10);
+      ctx.fillStyle = chips[i].lit ? 'rgba(255,250,238,0.97)' : 'rgba(240,234,222,0.70)';
+      ctx.fill();
+      ctx.strokeStyle = chips[i].lit ? 'rgba(168,124,62,0.8)' : 'rgba(150,140,124,0.32)';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      if (chips[i].lit) {
+        roundRect(ctx, chipX + 6, chY + 9, 3.4, chipH - 18, 2);
+        ctx.fillStyle = 'rgba(186,84,48,0.85)';
+        ctx.fill();
+      }
+      inkText(ctx, chips[i].label, chipX + 20, chY + chipH / 2, 17,
+        chips[i].lit ? '#6b4b22' : '#a9a196', 'left', 'bold', true);
+      if (chips[i].lit) dot(ctx, chipX + chipW - 16, chY + chipH / 2, 4.5, 'rgba(196,88,52,0.95)');
+    }
+
     // 弃域 + 入夜
     var ny = 1128, nh = 92;
     var tgt = sel >= 0 ? domains[sel] : null;
@@ -2145,11 +2792,191 @@
     buttonRects = {
       acts: acts.map(function (a) { return a.rect; }),
       night: { x: nx, y: ny, w: nw, h: nh },
-      abandon: { x: abx, y: ny, w: abW, h: nh }
+      abandon: { x: abx, y: ny, w: abW, h: nh },
+      gear: { x: chipX, y: chipY0 + 2 * (chipH + 8), w: chipW, h: chipH },
+      task: { x: chipX, y: chipY0, w: chipW, h: chipH },
+      dao: { x: chipX, y: chipY0 + (chipH + 8), w: chipW, h: chipH }
     };
   }
 
   var buttonRects = null;
+
+  /* 造器面板：三件器物，点一件就造，不费时辰 */
+  var gearRects = null;
+  function drawGearMenu() {
+    ctx.fillStyle = 'rgba(10,12,16,0.55)';
+    ctx.fillRect(0, 0, W, H);
+    var cw = 600, ch = 470, cx = (W - cw) / 2, cy = (H - ch) / 2;
+    roundRect(ctx, cx, cy, cw, ch, 22);
+    ctx.fillStyle = '#f4ecdc';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(150,118,64,0.65)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    inkText(ctx, '器　物', cx + cw / 2, cy + 54, 38, '#463a2a', 'center', 'bold', true);
+    inkText(ctx, '采来的药，除了修和炼，还能落在三件器物上', cx + cw / 2, cy + 96, 17, '#7a6a52', 'center', '', false);
+
+    gearRects = [];
+    var rowH = 90, rowY = cy + 128;
+    for (var i = 0; i < GEAR_ORDER.length; i++) {
+      var k = GEAR_ORDER[i], g = GEAR_DEF[k], lv = gear[k];
+      var y = rowY + i * (rowH + 12);
+      var maxed = lv >= g.max;
+      var cost = maxed ? 0 : g.cost[lv];
+      var ok = !maxed && yao >= cost;
+      roundRect(ctx, cx + 28, y, cw - 56, rowH, 14);
+      ctx.fillStyle = ok ? 'rgba(255,252,244,0.98)' : 'rgba(236,230,218,0.72)';
+      ctx.fill();
+      ctx.strokeStyle = ok ? 'rgba(168,124,62,0.7)' : 'rgba(150,140,124,0.28)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      inkText(ctx, g.t, cx + 92, y + rowH / 2, 40, ok ? '#463a2a' : '#a9a196', 'center', 'bold', true);
+      for (var d = 0; d < g.max; d++) {
+        var dx = cx + 142 + d * 22;
+        if (d < lv) {
+          dot(ctx, dx, y + rowH / 2, 6, '#c98a34');
+        } else {
+          ctx.beginPath();
+          ctx.arc(dx, y + rowH / 2, 6, 0, TAU);
+          ctx.strokeStyle = 'rgba(150,130,96,0.45)';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+      }
+      inkText(ctx, maxed ? gearSub(k) : gearSub(k) + '　→　' + gearSubAt(k, lv + 1),
+        cx + 232, y + 34, 19, ok ? '#6d5c44' : '#a9a196', 'left', '', false);
+      inkText(ctx, maxed ? '已到顶' : '药 ' + cost, cx + 232, y + 66, 17,
+        ok ? '#9a7a3c' : '#b3a898', 'left', '', false);
+
+      gearRects.push({ x: cx + 28, y: y, w: cw - 56, h: rowH, key: k });
+    }
+    inkText(ctx, '点一件就造，不费时辰　·　点外面关掉', cx + cw / 2, cy + ch - 34, 15, '#8a7a60', 'center', '', false);
+  }
+
+  /* 事务面板：签到 + 累计任务，领到的东西落在下一局开局 */
+  var taskRects = null;
+  function drawTaskMenu() {
+    ctx.fillStyle = 'rgba(10,12,16,0.55)';
+    ctx.fillRect(0, 0, W, H);
+    var cw = 620, ch = 700, cx = (W - cw) / 2, cy = (H - ch) / 2;
+    roundRect(ctx, cx, cy, cw, ch, 22);
+    ctx.fillStyle = '#f4ecdc';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(150,118,64,0.65)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    inkText(ctx, '事　务', cx + cw / 2, cy + 50, 38, '#463a2a', 'center', 'bold', true);
+    inkText(ctx, '一生的账，领了算数　·　奖励下局开局到账', cx + cw / 2, cy + 84, 15, '#7a6a52', 'center', '', false);
+
+    taskRects = [];
+    // 签到
+    var sy = cy + 108;
+    var canS = canSignToday();
+    roundRect(ctx, cx + 28, sy, cw - 56, 84, 14);
+    ctx.fillStyle = canS ? 'rgba(255,252,244,0.98)' : 'rgba(236,230,218,0.7)';
+    ctx.fill();
+    ctx.strokeStyle = canS ? 'rgba(168,124,62,0.75)' : 'rgba(150,140,124,0.28)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    inkText(ctx, '签　到', cx + 50, sy + 32, 24, canS ? '#463a2a' : '#a9a196', 'left', 'bold', true);
+    inkText(ctx, canS ? '连续第 ' + ((signStreak % SIGN_REWARDS.length) + 1) + ' 天'
+      : '今日已签　已连 ' + signStreak + ' 天',
+      cx + 50, sy + 60, 15, canS ? '#7a6a52' : '#a9a196', 'left', '', false);
+    inkText(ctx, signRewardText(SIGN_REWARDS[signStreak % SIGN_REWARDS.length]),
+      cx + cw - 60, sy + 34, 16, canS ? '#9a7a3c' : '#b3a898', 'right', '', false);
+    inkText(ctx, canS ? '点此领取' : '明日再来', cx + cw - 60, sy + 60, 15,
+      canS ? '#b8863c' : '#a9a196', 'right', 'bold', canS);
+    taskRects.push({ x: cx + 28, y: sy, w: cw - 56, h: 84, kind: 'sign' });
+
+    // 任务
+    var qy = sy + 98;
+    for (var i = 0; i < QUESTS.length; i++) {
+      var q = QUESTS[i];
+      var raw = stats[q.key] | 0;
+      var cur = Math.min(raw, q.need);
+      var done = raw >= q.need;
+      var got = !!claimed[q.id];
+      var y = qy + i * 68;
+      roundRect(ctx, cx + 28, y, cw - 56, 62, 12);
+      ctx.fillStyle = got ? 'rgba(230,224,212,0.5)'
+        : (done ? 'rgba(255,252,244,0.99)' : 'rgba(246,240,228,0.9)');
+      ctx.fill();
+      ctx.strokeStyle = got ? 'rgba(150,140,124,0.22)'
+        : (done ? 'rgba(168,124,62,0.75)' : 'rgba(150,140,124,0.28)');
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      inkText(ctx, q.name, cx + 50, y + 24, 20, got ? '#a9a196' : '#463a2a', 'left', 'bold', true);
+      inkText(ctx, q.rwText, cx + 50, y + 46, 14, got ? '#b3a898' : '#9a7a3c', 'left', '', false);
+      // 进度
+      var pbx = cx + 238, pbw = 176;
+      ctx.fillStyle = 'rgba(150,130,96,0.20)';
+      roundRect(ctx, pbx, y + 36, pbw, 8, 4);
+      ctx.fill();
+      if (cur > 0) {
+        ctx.fillStyle = got ? 'rgba(150,140,124,0.5)' : (done ? '#c98a34' : '#9aa86a');
+        roundRect(ctx, pbx, y + 36, Math.max(3, pbw * (cur / q.need)), 8, 4);
+        ctx.fill();
+      }
+      inkText(ctx, cur + ' / ' + q.need, pbx + pbw / 2, y + 20, 15,
+        got ? '#a9a196' : '#6d5c44', 'center', '', false);
+      inkText(ctx, got ? '已领' : (done ? '点此领取' : '未达成'),
+        cx + cw - 60, y + 32, 16,
+        got ? '#a9a196' : (done ? '#b8863c' : '#9a8f80'),
+        'right', 'bold', done && !got);
+      taskRects.push({ x: cx + 28, y: y, w: cw - 56, h: 62, kind: 'quest', id: q.id });
+    }
+    inkText(ctx, '点一行领取　·　点外面关掉', cx + cw / 2, cy + ch - 26, 15, '#8a7a60', 'center', '', false);
+  }
+
+  /* 修为树：三列（剑／灯／符），每列两级 */
+  var daoRects = null;
+  function drawDaoMenu() {
+    ctx.fillStyle = 'rgba(10,12,16,0.55)';
+    ctx.fillRect(0, 0, W, H);
+    var cw = 620, ch = 540, cx = (W - cw) / 2, cy = (H - ch) / 2;
+    roundRect(ctx, cx, cy, cw, ch, 22);
+    ctx.fillStyle = '#f4ecdc';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(150,118,64,0.65)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    inkText(ctx, '道　行', cx + cw / 2, cy + 48, 38, '#463a2a', 'center', 'bold', true);
+    inkText(ctx, '静坐得来的见识　·　三条路，后一步要前一步', cx + cw / 2, cy + 80, 15, '#7a6a52', 'center', '', false);
+    inkText(ctx, '余 ' + dao, cx + cw / 2, cy + 108, 18, '#7d8a5e', 'center', 'bold', true);
+
+    daoRects = [];
+    var colW = 180, colGap = 14;
+    var startX = cx + (cw - (colW * 3 + colGap * 2)) / 2;
+    for (var li = 0; li < 3; li++) {
+      var colX = startX + li * (colW + colGap);
+      inkText(ctx, DAO_LINES[li], colX + colW / 2, cy + 150, 22, '#8a6a34', 'center', 'bold', true);
+      for (var ni = 0; ni < 2; ni++) {
+        var nd = DAO_NODES[li * 2 + ni];
+        var y = cy + 170 + ni * 148;
+        var got = !!daoGot[nd.id];
+        var lockReq = nd.req && !daoGot[nd.req];
+        var can = daoReady(nd);
+        roundRect(ctx, colX, y, colW, 132, 14);
+        ctx.fillStyle = got ? 'rgba(226,236,214,0.95)'
+          : (can ? 'rgba(255,252,244,0.99)' : 'rgba(238,232,220,0.72)');
+        ctx.fill();
+        ctx.strokeStyle = got ? 'rgba(110,140,80,0.7)'
+          : (can ? 'rgba(168,124,62,0.8)' : 'rgba(150,140,124,0.28)');
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        inkText(ctx, nd.name, colX + colW / 2, y + 32, 24,
+          got ? '#4a6b32' : (can ? '#463a2a' : '#a9a196'), 'center', 'bold', true);
+        inkText(ctx, nd.desc, colX + colW / 2, y + 70, 14,
+          got ? '#6f8a52' : (can ? '#6d5c44' : '#a9a196'), 'center', '', false, colW - 16);
+        inkText(ctx, got ? '已 通' : (lockReq ? '未通前置' : '道行 ' + nd.need),
+          colX + colW / 2, y + 106, 16,
+          got ? '#4a6b32' : (can ? '#b8863c' : '#a9a196'), 'center', 'bold', got || can);
+        daoRects.push({ x: colX, y: y, w: colW, h: 132, id: nd.id });
+      }
+    }
+    inkText(ctx, '点一格就通　·　点外面关掉', cx + cw / 2, cy + ch - 26, 15, '#8a7a60', 'center', '', false);
+  }
 
   /* 9. NIGHT RENDER */
   var NIGHT_ZOOM = 1.62;   // 镜头放大：灯照范围铺满屏宽，边上还留一线黑
@@ -2184,6 +3011,39 @@
     vg.addColorStop(1, 'rgba(0,0,0,0.72)');
     ctx.fillStyle = vg;
     ctx.fillRect(0, 0, W, H);
+
+    // 天气：雾把外圈压掉，阴风有几道横着刮的线
+    if (n.weather === 'fog') {
+      var fg2 = ctx.createRadialGradient(W / 2, H * NIGHT_EY, W * 0.18, W / 2, H * NIGHT_EY, W * 1.05);
+      fg2.addColorStop(0, 'rgba(206,216,230,0.05)');
+      fg2.addColorStop(0.5, 'rgba(186,198,216,0.16)');
+      fg2.addColorStop(1, 'rgba(158,172,192,0.34)');
+      ctx.fillStyle = fg2;
+      ctx.fillRect(0, 0, W, H);
+      for (var fi2 = 0; fi2 < 5; fi2++) {
+        var fx3 = ((tAll * (10 + fi2 * 4) + fi2 * 233) % (W + 420)) - 210;
+        var fy3 = H * (0.22 + fi2 * 0.14) + Math.sin(tAll * 0.6 + fi2) * 26;
+        var fgr = ctx.createRadialGradient(fx3, fy3, 10, fx3, fy3, 190);
+        fgr.addColorStop(0, 'rgba(210,220,236,0.10)');
+        fgr.addColorStop(1, 'rgba(210,220,236,0)');
+        ctx.fillStyle = fgr;
+        ctx.beginPath();
+        ctx.arc(fx3, fy3, 190, 0, TAU);
+        ctx.fill();
+      }
+    } else if (n.weather === 'wind') {
+      ctx.strokeStyle = 'rgba(176,198,222,0.18)';
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      for (var wi2 = 0; wi2 < 16; wi2++) {
+        var wy3 = ((tAll * 150 + wi2 * 101) % (H + 260)) - 130;
+        var wx3 = ((tAll * 70 + wi2 * 197) % (W + 340)) - 170;
+        ctx.beginPath();
+        ctx.moveTo(wx3, wy3);
+        ctx.lineTo(wx3 + 84, wy3 - 30);
+        ctx.stroke();
+      }
+    }
 
     drawNightHUD();
     drawTouchControls();
@@ -2222,17 +3082,135 @@
     // 域灯本体
     drawLantern(ctx, n.cx, n.cy, 0.74, tAll * 1.4);
 
+    // 护灯符亮着：灯外罩一层金环，绕灯的符纹慢慢转，将散时淡下去
+    if (n.lampShield > 0) {
+      var shLeft = clamp(n.lampShield / (n.lampShieldMax || 6), 0, 1);
+      var shIn = Math.min(1, n.lampShield / 0.6);
+      var sa2 = (0.45 + 0.18 * Math.sin(tAll * 5)) * shLeft * shIn;
+      var sr = n.lightR * 0.62;
+      // 薄壁：一圈从里向外亮起来的金膜，罩住灯和道士
+      var sgd = ctx.createRadialGradient(n.cx, n.cy, sr * 0.70, n.cx, n.cy, sr + 12);
+      sgd.addColorStop(0, 'rgba(255,220,140,0)');
+      sgd.addColorStop(0.72, 'rgba(255,212,116,' + (sa2 * 0.85) + ')');
+      sgd.addColorStop(1, 'rgba(255,244,206,0)');
+      ctx.fillStyle = sgd;
+      ctx.beginPath();
+      ctx.arc(n.cx, n.cy, sr + 12, 0, TAU);
+      ctx.fill();
+      // 内外两道亮边
+      ctx.strokeStyle = 'rgba(255,236,176,' + sa2 + ')';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(n.cx, n.cy, sr, 0, TAU);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,250,224,' + (sa2 * 1.2) + ')';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(n.cx, n.cy, sr + 8, 0, TAU);
+      ctx.stroke();
+      // 罩面上立起来的几道符纹，绕灯慢慢转
+      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = 'rgba(255,238,186,' + (sa2 * 1.3) + ')';
+      for (var sg = 0; sg < 10; sg++) {
+        var ga = (sg / 10) * TAU + tAll * 0.35;
+        var gx = n.cx + Math.cos(ga) * (sr + 8);
+        var gy = n.cy + Math.sin(ga) * (sr + 8);
+        ctx.beginPath();
+        ctx.moveTo(gx, gy - 8);
+        ctx.lineTo(gx, gy + 8);
+        ctx.stroke();
+      }
+    }
+
+    // 火符留下的那团火：焦痕、三层焰、一圈舔起来的火苗
+    for (i = 0; i < n.fires.length; i++) {
+      var fr = n.fires[i];
+      var fk = clamp(fr.t / fr.life, 0, 1);
+      var fgrow = clamp((fr.life - fr.t) / 0.3, 0, 1);
+      var frr = fr.r * (0.45 + 0.55 * fgrow);
+      var fp = 0.9 + Math.sin(tAll * 11 + fr.x) * 0.1;
+
+      // 地上烧黑的印子
+      var charg = ctx.createRadialGradient(fr.x, fr.y, frr * 0.2, fr.x, fr.y, frr * 1.15);
+      charg.addColorStop(0, 'rgba(24,16,10,' + (0.42 * fk) + ')');
+      charg.addColorStop(0.7, 'rgba(30,20,12,' + (0.22 * fk) + ')');
+      charg.addColorStop(1, 'rgba(30,20,12,0)');
+      ctx.fillStyle = charg;
+      ctx.beginPath();
+      ctx.arc(fr.x, fr.y, frr * 1.15, 0, TAU);
+      ctx.fill();
+
+      // 三层焰：外暗红、中橙、内亮黄，每层半径各跳各的
+      var layers = [
+        [1.00, 'rgba(206,52,16,', 0.30],
+        [0.70, 'rgba(255,96,20,', 0.42],
+        [0.42, 'rgba(255,180,70,', 0.72]
+      ];
+      for (var ly = 0; ly < layers.length; ly++) {
+        var lr = frr * layers[ly][0] * (1 + 0.05 * Math.sin(tAll * 8 + ly));
+        var lg2 = ctx.createRadialGradient(fr.x, fr.y - 4, 4, fr.x, fr.y, lr);
+        lg2.addColorStop(0, layers[ly][1] + (layers[ly][2] * fp * fk) + ')');
+        lg2.addColorStop(1, layers[ly][1] + '0)');
+        ctx.fillStyle = lg2;
+        ctx.beginPath();
+        ctx.arc(fr.x, fr.y, lr, 0, TAU);
+        ctx.fill();
+      }
+      // 中心亮芯：白黄一小团，让火比灯光更刺眼
+      var coreg = ctx.createRadialGradient(fr.x, fr.y - 2, 1, fr.x, fr.y, frr * 0.30);
+      coreg.addColorStop(0, 'rgba(255,246,214,' + (0.62 * fk) + ')');
+      coreg.addColorStop(1, 'rgba(255,210,120,0)');
+      ctx.fillStyle = coreg;
+      ctx.beginPath();
+      ctx.arc(fr.x, fr.y, frr * 0.30, 0, TAU);
+      ctx.fill();
+    }
+
     // 妖魔：越靠黑暗越只剩一团妖气和一双红眼
     for (i = 0; i < n.monsters.length; i++) {
       var m = n.monsters[i];
       var dm = dist(m.x, m.y, n.cx, n.cy);
       var lit = clamp(1 - (dm - n.lightR * 0.45) / (n.lightR * 0.6), 0, 1);
       ctx.globalAlpha = clamp(0.42 + lit * 0.58, 0, 1);
+      // 定住的：脚下一道青圈
+      if (m.stun > 0) {
+        ctx.strokeStyle = 'rgba(160,220,255,0.75)';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y - 2, m.r + 7, 0, TAU);
+        ctx.stroke();
+      }
       drawMonsterAt(ctx, m, tAll);
       ctx.globalAlpha = 1;
       if (lit < 0.55) {
         dot(ctx, m.x - 4, m.y - 5, 2.8, 'rgba(232,74,52,0.9)');
         dot(ctx, m.x + 4, m.y - 5, 2.8, 'rgba(232,74,52,0.9)');
+      }
+    }
+
+    // 火焰层：火苗画在妖之后，才看得出「妖在火里烧」
+    for (i = 0; i < n.fires.length; i++) {
+      var fb = n.fires[i];
+      var fbk = clamp(fb.t / fb.life, 0, 1);
+      var fbg = clamp((fb.life - fb.t) / 0.3, 0, 1);
+      var fbr = fb.r * (0.45 + 0.55 * fbg);
+      for (var fq = 0; fq < 18; fq++) {
+        var fqa = (fq / 18) * TAU + tAll * 0.55;
+        var fqr = fbr * (0.26 + 0.62 * (((fq * 37) % 100) / 100));
+        var fqx = fb.x + Math.cos(fqa) * fqr;
+        var fqy = fb.y + Math.sin(fqa) * fqr * 0.62;
+        var fqh = (30 + 40 * Math.abs(Math.sin(tAll * 6.5 + fq * 1.7))) * fbk;
+        var fqw = 6 + 3 * Math.sin(tAll * 8 + fq * 0.9);
+        var fqs = Math.sin(tAll * 4.2 + fq) * fqh * 0.22;
+        ctx.beginPath();
+        ctx.moveTo(fqx - fqw, fqy);
+        ctx.quadraticCurveTo(fqx - fqw * 0.5, fqy - fqh * 0.5, fqx + fqs, fqy - fqh);
+        ctx.quadraticCurveTo(fqx + fqw * 0.6, fqy - fqh * 0.45, fqx + fqw, fqy);
+        ctx.closePath();
+        ctx.fillStyle = (fq % 3 === 0)
+          ? 'rgba(255,224,150,' + (0.92 * fbk) + ')'
+          : 'rgba(255,' + (110 + (fq % 5) * 12) + ',40,' + (0.86 * fbk) + ')';
+        ctx.fill();
       }
     }
 
@@ -2345,6 +3323,80 @@
         ctx.globalAlpha = 1;
       } else if (f.kind === 'ink') {
         dot(ctx, f.x, f.y, f.r * (1.1 - a * 0.5), 'rgba(30,26,34,' + (a * 0.7) + ')');
+      } else if (f.kind === 'ember') {
+        // 火星：越飘越淡，颜色由亮黄转暗红
+        var ea = 1 - f.age / f.life;
+        ctx.fillStyle = 'rgba(255,' + Math.round(160 + 70 * ea) + ',90,' + (ea * ea * 0.95) + ')';
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r * (0.5 + ea * 0.9), 0, TAU);
+        ctx.fill();
+      } else if (f.kind === 'seal') {
+        // 定身符印：脚下一圈青碧阵，收拢
+        var qk = f.age / f.life;
+        var qa = 1 - qk;
+        ctx.strokeStyle = 'rgba(150,232,222,' + (qa * 0.85) + ')';
+        ctx.lineWidth = 2.6 * qa + 0.8;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r * (0.92 - qk * 0.22), 0, TAU);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(200,246,240,' + (qa * 0.6) + ')';
+        ctx.lineWidth = 1.6;
+        for (var sq = 0; sq < 6; sq++) {
+          var sqa = (sq / 6) * TAU;
+          ctx.beginPath();
+          ctx.moveTo(f.x + Math.cos(sqa) * f.r * 0.55, f.y + Math.sin(sqa) * f.r * 0.55);
+          ctx.lineTo(f.x + Math.cos(sqa) * f.r * 1.05, f.y + Math.sin(sqa) * f.r * 1.05);
+          ctx.stroke();
+        }
+      } else if (f.kind === 'firering') {
+        // 火符落地：一圈火从落点向外推开，带火星
+        var hk2 = f.age / f.life;
+        var ha2 = 1 - hk2;
+        var hr = f.r * (0.25 + hk2 * 1.15);
+        var hg = ctx.createRadialGradient(f.x, f.y, hr * 0.55, f.x, f.y, hr);
+        hg.addColorStop(0, 'rgba(255,180,80,0)');
+        hg.addColorStop(0.7, 'rgba(255,140,50,' + (ha2 * 0.55) + ')');
+        hg.addColorStop(1, 'rgba(255,90,20,0)');
+        ctx.fillStyle = hg;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, hr, 0, TAU);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,196,110,' + (ha2 * 0.8) + ')';
+        ctx.lineWidth = 5 * ha2 + 1;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, hr, 0, TAU);
+        ctx.stroke();
+        for (var hq = 0; hq < 10; hq++) {
+          var hqa = (hq / 10) * TAU + 0.4;
+          var hqr = hr * (0.8 + 0.25 * Math.sin(hq * 2.3));
+          ctx.fillStyle = 'rgba(255,170,70,' + (ha2 * 0.9) + ')';
+          ctx.beginPath();
+          ctx.arc(f.x + Math.cos(hqa) * hqr, f.y + Math.sin(hqa) * hqr, 3.4 * ha2 + 1, 0, TAU);
+          ctx.fill();
+        }
+      } else if (f.kind === 'shieldring') {
+        // 护灯符落下：一圈金罩从灯向外撑开
+        var jk = f.age / f.life;
+        var ja = 1 - jk;
+        var jr = f.r * (0.35 + jk * 1.1);
+        ctx.strokeStyle = 'rgba(255,230,160,' + (ja * 0.9) + ')';
+        ctx.lineWidth = 8 * ja + 1;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, jr, 0, TAU);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,250,220,' + (ja * 0.7) + ')';
+        ctx.lineWidth = 3 * ja + 1;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, jr * 1.04, 0, TAU);
+        ctx.stroke();
+        ctx.lineWidth = 2.4 * ja + 0.6;
+        for (var jq = 0; jq < 12; jq++) {
+          var jqa = (jq / 12) * TAU;
+          ctx.beginPath();
+          ctx.moveTo(f.x + Math.cos(jqa) * jr, f.y + Math.sin(jqa) * jr);
+          ctx.lineTo(f.x + Math.cos(jqa) * jr * 1.14, f.y + Math.sin(jqa) * jr * 1.14);
+          ctx.stroke();
+        }
       } else if (f.kind === 'thunder') {
         var a2 = 1 - f.age / f.life;
         var sky = ctx.createRadialGradient(f.x, f.y, 10, f.x, f.y, f.r * 1.3);
@@ -2387,55 +3439,102 @@
     ctx.fill();
     inkText(ctx, '灯 ' + Math.round(n.lamp), W / 2, by + bh / 2 + 1, 14, '#20160c', 'center', 'bold', false);
 
-    inkText(ctx, '第 ' + day + ' 夜　守' + domains[sel].name, W / 2, 40, 26, '#ffe6ac', 'center', 'bold', true);
+    var wName = (WEATHER[n.weather] && n.weather !== 'clear') ? '　' + WEATHER[n.weather].name : '';
+    inkText(ctx, '第 ' + day + ' 夜　守' + domains[sel].name + wName, W / 2, 40, 26, '#ffe6ac', 'center', 'bold', true);
 
     // 余妖：还没了结的总数；场上：此刻真正逼近的只数
     var left = Math.max(0, n.total - n.killed);
     inkText(ctx, '余 ' + left + '　场上 ' + n.monsters.length, W / 2, 126, 21,
       n.monsters.length > 0 ? '#c8b48c' : '#8a7a62', 'center', 'bold', false);
 
-    // 五雷正法：放符的瞬间四个字压屏，带雷光
+    // 放符压屏：四张符各有各的字、各的色、各的底纹
     if (night && night.player && night.player.holding > 0) {
       var hk = clamp(night.player.holding / 0.9, 0, 1);
       var ha = Math.min(clamp((1 - hk) * 8, 0, 1), clamp(hk * 5, 0, 1));
-      var word = tr('五雷正法');
+      var fj = night.fuShowK || 'lei';
+      var fko = FU_LOOK[fj] || FU_LOOK.lei;
+      var word = tr((FU_KIND[fj] || FU_KIND.lei).name);
       var wn = word.length;
-      var wgap = wn > 4 ? Math.min(60, 440 / wn) : 86;
+      var wgap = wn <= 2 ? 118 : (wn === 3 ? 100 : 86);
+      var wsize = wn <= 2 ? 96 : (wn === 3 ? 78 : 64);
       ctx.save();
       ctx.globalAlpha = ha;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = font(64, 'bold', true);
+      ctx.font = font(wsize, 'bold', true);
       for (var ci = 0; ci < wn; ci++) {
         var wx = W / 2 + (ci - (wn - 1) / 2) * wgap;
         var wy = 320 + Math.sin(tAll * 26 + ci * 1.7) * 2.5;
         ctx.lineWidth = 7;
         ctx.lineJoin = 'round';
-        ctx.strokeStyle = 'rgba(60,120,205,0.95)';
+        ctx.strokeStyle = fko.out;
         ctx.strokeText(word.charAt(ci), wx, wy);
         ctx.lineWidth = 2;
-        ctx.strokeStyle = 'rgba(150,215,255,0.9)';
+        ctx.strokeStyle = fko.in;
         ctx.strokeText(word.charAt(ci), wx, wy);
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = fko.ink;
         ctx.fillText(word.charAt(ci), wx, wy);
       }
-      // 字底下滚一道雷
-      ctx.strokeStyle = 'rgba(150,205,255,' + (0.55 * ha) + ')';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(W / 2 - 195, 372);
-      for (var lx = -195; lx <= 195; lx += 30) {
-        ctx.lineTo(W / 2 + lx, 372 + Math.sin(lx * 0.13 + tAll * 9) * 6);
+      // 底纹：雷滚电、定压钉、火苗跳、护罩弧
+      if (fj === 'ding') {
+        ctx.strokeStyle = 'rgba(150,232,222,0.70)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - 128, 374);
+        ctx.lineTo(W / 2 + 128, 374);
+        ctx.stroke();
+        for (var dn = -1; dn <= 1; dn++) {
+          ctx.beginPath();
+          ctx.arc(W / 2 + dn * 46, 374, 3.2, 0, TAU);
+          ctx.fillStyle = 'rgba(200,246,240,0.92)';
+          ctx.fill();
+        }
+      } else if (fj === 'huo') {
+        ctx.lineCap = 'round';
+        for (var fn = 0; fn < 11; fn++) {
+          var fxr = W / 2 - 150 + fn * 30;
+          var fhh = 12 + 10 * Math.abs(Math.sin(tAll * 7 + fn * 0.8));
+          ctx.strokeStyle = 'rgba(255,168,88,0.78)';
+          ctx.lineWidth = 3.4;
+          ctx.beginPath();
+          ctx.moveTo(fxr, 380);
+          ctx.lineTo(fxr, 380 - fhh);
+          ctx.stroke();
+        }
+      } else if (fj === 'hu') {
+        // 护：一道罩子从灯那边落下来，正好罩住三个字
+        ctx.strokeStyle = 'rgba(255,226,150,0.75)';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(W / 2, 404, 140, Math.PI * 1.13, Math.PI * 1.87);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(W / 2 - 128, 348, 3.4, 0, TAU);
+        ctx.fillStyle = 'rgba(255,244,206,0.9)';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(W / 2 + 128, 348, 3.4, 0, TAU);
+        ctx.fill();
+      } else {
+        // 字底下滚一道雷
+        ctx.strokeStyle = 'rgba(150,205,255,' + (0.55 * ha) + ')';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - 195, 372);
+        for (var lx = -195; lx <= 195; lx += 30) {
+          ctx.lineTo(W / 2 + lx, 372 + Math.sin(lx * 0.13 + tAll * 9) * 6);
+        }
+        ctx.stroke();
       }
-      ctx.stroke();
       ctx.restore();
       ctx.globalAlpha = 1;
     }
     if (n.combo >= 2) {
-      var ck = clamp(n.comboT / 0.75, 0, 1);
+      // 连击不再消失，所以常驻显示；刚杀过时更亮更大
+      var ck = 0.55 + 0.45 * clamp(n.comboT / 0.75, 0, 1);
       var st = rageStage(n);
-      // 数字随连击变大，刚跳到新阶段时再猛弹一下
-      var cnum = 40 + Math.min(n.combo, 40) * 0.55;
+      // 数字随连击变大，刚跳到新阶段时再猛弹一下。常驻显示，字号收着点别挡路
+      var cnum = 30 + Math.min(n.combo, 60) * 0.40;
       var cs = 1 + (1 - ck) * 0.30 + (n.comboPop > 0 ? n.comboPop * 1.6 : 0);
       ctx.save();
       ctx.translate(W / 2, 202);
@@ -2449,7 +3548,7 @@
         ctx.beginPath(); ctx.arc(0, 0, 120, 0, TAU); ctx.fill();
       }
       ctx.scale(cs, cs);
-      ctx.globalAlpha = 0.35 + ck * 0.65;
+      ctx.globalAlpha = 0.55 + ck * 0.45;
       var ccol = st >= 3 ? '#ffd2a0' : (st >= 2 ? '#ffdfae' : '#ffe6ac');
       if (st >= 1) {
         ctx.shadowColor = st >= 3 ? 'rgba(255,110,50,0.95)' : 'rgba(255,190,90,0.9)';
@@ -2463,6 +3562,11 @@
         var rn = st >= 3 ? '雷 霆 三 阶' : (st >= 2 ? '狂 怒 二 阶' : '狂 怒 一 阶');
         var rc = st >= 3 ? 'rgba(255,150,90,' : 'rgba(255,206,130,';
         inkText(ctx, rn, W / 2, 236, 17, rc + (0.55 + 0.45 * ck) + ')', 'center', 'bold', true);
+        // 这一阶到底给什么，写在下头，不然没人知道连击在干嘛
+        var eff = '斩力 +' + Math.round((rageDmgMul(st) - 1) * 100) + '%　冷却 −' +
+          Math.round((1 - rageCdMul(st)) * 100) + '%' +
+          (st >= 2 ? '　剑气多一道' : '') + (st >= 3 ? '　雷自落' : '');
+        inkText(ctx, eff, W / 2, 258, 14, rc + (0.42 + 0.4 * ck) + ')', 'center', '', false);
       }
     }
 
@@ -2513,7 +3617,8 @@
     ctx.stroke();
     drawSwordIcon(ctx, swordBtn.x, swordBtn.y, 1.5);
 
-    var fuReady = fu > 0 && fuCd <= 0;
+    var kdSel = FU_KIND[fuSel] || FU_KIND.lei;
+    var fuReady = fu >= kdSel.cost && fuCd <= 0;
     ctx.beginPath();
     ctx.arc(fuBtn.x, fuBtn.y, fuBtn.r, 0, TAU);
     ctx.fillStyle = fuReady ? 'rgba(200,96,52,0.30)' : 'rgba(120,110,100,0.14)';
@@ -2523,8 +3628,8 @@
     ctx.stroke();
     drawTalismanIcon(ctx, fuBtn.x, fuBtn.y, 1.5, fuReady);
     // 冷却：一圈退去的进度 + 剩余息数
-    if (fu > 0 && fuCd > 0) {
-      var cdF = clamp(fuCd / 10, 0, 1);
+    if (fuCd > 0) {
+      var cdF = clamp(fuCd / kdSel.cd, 0, 1);
       ctx.beginPath();
       ctx.arc(fuBtn.x, fuBtn.y, fuBtn.r - 4, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - cdF));
       ctx.strokeStyle = 'rgba(255,190,120,0.85)';
@@ -2533,7 +3638,39 @@
       inkText(ctx, String(Math.ceil(fuCd)), fuBtn.x, fuBtn.y, 26, '#ffd2ac', 'center', 'bold', true);
     }
 
-    touchRects = { sword: swordBtn, fu: fuBtn, joy: { x: jx, y: jy, r: jr } };
+    // 符牌：一匣四用，点哪张就换哪张。同炉共冷却，换着放不能刷
+    var cardW = 58, cardGap = 10, cardY = 896;
+    var cardX = 706 - (FU_ORDER.length * cardW + (FU_ORDER.length - 1) * cardGap);
+    var fuCards = [];
+    for (var ci = 0; ci < FU_ORDER.length; ci++) {
+      var ckk = FU_ORDER[ci];
+      var cd2 = FU_KIND[ckk];
+      var cxp = cardX + ci * (cardW + cardGap);
+      var con = ckk === fuSel;
+      var afford = fu >= cd2.cost;
+      roundRect(ctx, cxp, cardY, cardW, cardW, 10);
+      ctx.fillStyle = con ? 'rgba(200,96,52,0.42)' : 'rgba(28,24,20,0.55)';
+      ctx.fill();
+      ctx.strokeStyle = con ? 'rgba(255,168,110,0.9)' : 'rgba(200,170,140,0.32)';
+      ctx.lineWidth = con ? 2.6 : 1.6;
+      ctx.stroke();
+      inkText(ctx, cd2.glyph, cxp + cardW / 2, cardY + cardW / 2 - 2,
+        con ? 26 : 23,
+        afford ? (con ? '#fff0d8' : 'rgba(214,196,172,0.85)') : 'rgba(140,128,116,0.5)',
+        'center', 'bold', true);
+      // 右上角是快捷键序号（1–4），和键盘、点选同一套顺序
+      inkText(ctx, String(ci + 1), cxp + cardW - 11, cardY + 12, 14,
+        con ? 'rgba(255,224,180,0.95)' : 'rgba(198,180,158,0.75)',
+        'center', 'bold');
+      // 底边几颗小点，就是这张符要烧几张
+      for (var dc = 0; dc < cd2.cost; dc++) {
+        dot(ctx, cxp + cardW / 2 + (dc - (cd2.cost - 1) / 2) * 10, cardY + cardW - 10, 2.8,
+          afford ? (con ? '#ffd7b0' : 'rgba(206,186,162,0.85)') : 'rgba(150,132,118,0.45)');
+      }
+      fuCards.push({ x: cxp, y: cardY, w: cardW, h: cardW, key: ckk });
+    }
+
+    touchRects = { sword: swordBtn, fu: fuBtn, joy: { x: jx, y: jy, r: jr }, cards: fuCards };
   }
 
   /** 按钮上的桃木剑。 */
@@ -2609,6 +3746,16 @@
   }
 
   var touchRects = null;
+
+  /* 点到哪张符牌就换哪张；没点中返回 null */
+  function hitFuCard(p) {
+    var cards = (touchRects && touchRects.cards) || [];
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i];
+      if (p.x >= c.x && p.x <= c.x + c.w && p.y >= c.y && p.y <= c.y + c.h) return c.key;
+    }
+    return null;
+  }
 
   /* 10. CHARACTERS — 代码画的一切，侧栏与游戏共用 */
   /** 守灯道士，四向。手上一直掐着剑诀，剑自己浮在身前。 */
@@ -2852,6 +3999,94 @@
       g.lineWidth = 2.4;
       g.beginPath(); g.moveTo(-7, -34); g.lineTo(-11, -44); g.stroke();
       g.beginPath(); g.moveTo(7, -34); g.lineTo(11, -44); g.stroke();
+    } else if (type === 'yi') {
+      // 翼：两片破布翅膀，中间一只竖眼，只认灯
+      var wing = 0.82 + Math.sin(wob * 5) * 0.18;
+      g.fillStyle = 'rgba(32,28,40,0.94)';
+      for (var wf = -1; wf <= 1; wf += 2) {
+        g.beginPath();
+        g.moveTo(wf * 4, -4);
+        g.quadraticCurveTo(wf * 30, -26 * wing, wf * 40, 4);
+        g.quadraticCurveTo(wf * 26, 0, wf * 10, 12);
+        g.closePath();
+        g.fill();
+      }
+      g.strokeStyle = 'rgba(66,58,78,0.85)';
+      g.lineWidth = 1.8;
+      g.lineCap = 'round';
+      for (wf = -1; wf <= 1; wf += 2) {
+        for (var wb = 0; wb < 2; wb++) {
+          g.beginPath();
+          g.moveTo(wf * 6, -2);
+          g.quadraticCurveTo(wf * 22, -14 + wb * 12, wf * (36 - wb * 6), -2 + wb * 9 * wing);
+          g.stroke();
+        }
+      }
+      g.fillStyle = '#1b1822';
+      g.beginPath(); g.ellipse(0, 4, 8, 15, 0, 0, TAU); g.fill();
+      g.fillStyle = '#d3402f';
+      g.beginPath(); g.ellipse(0, -4, 3.6, 6.4, 0, 0, TAU); g.fill();
+      g.fillStyle = '#180f14';
+      g.beginPath(); g.ellipse(0, -4, 1.2, 3.6, 0, 0, TAU); g.fill();
+    } else if (type === 'bao') {
+      // 爆：圆滚滚一团，肚里红核一跳一跳，撞上灯就炸
+      var bb = g.createRadialGradient(-4, -6, 3, 0, 2, 34);
+      bb.addColorStop(0, '#3d3548');
+      bb.addColorStop(0.68, '#1e1a27');
+      bb.addColorStop(1, 'rgba(12,10,16,0.92)');
+      g.fillStyle = bb;
+      g.beginPath(); g.ellipse(0, 2, 27, 25, 0, 0, TAU); g.fill();
+      var bpulse = 0.6 + 0.4 * Math.sin(wob * 4);
+      var bcore = g.createRadialGradient(0, 4, 2, 0, 4, 17);
+      bcore.addColorStop(0, 'rgba(255,150,96,' + bpulse + ')');
+      bcore.addColorStop(0.5, 'rgba(196,56,36,' + (0.66 * bpulse) + ')');
+      bcore.addColorStop(1, 'rgba(120,26,18,0)');
+      g.fillStyle = bcore;
+      g.beginPath(); g.arc(0, 4, 17, 0, TAU); g.fill();
+      g.fillStyle = '#d3402f';
+      g.beginPath();
+      g.ellipse(-8, -8, 3.4, 4.2, 0, 0, TAU);
+      g.ellipse(8, -8, 3.4, 4.2, 0, 0, TAU);
+      g.fill();
+    } else if (type === 'lie') {
+      // 裂：鼓胀的一大团，几道裂口透着红光，死了炸成两只
+      var lb = g.createRadialGradient(-7, -9, 4, 0, 0, 50);
+      lb.addColorStop(0, '#483a52');
+      lb.addColorStop(0.62, '#221d2c');
+      lb.addColorStop(1, 'rgba(12,10,16,0.95)');
+      g.fillStyle = lb;
+      g.beginPath();
+      for (var i4 = 0; i4 <= 16; i4++) {
+        var a4 = (i4 / 16) * TAU;
+        var r4 = 34 + Math.sin(a4 * 5 + wob) * 6;
+        var x4 = Math.cos(a4) * r4, y4 = Math.sin(a4) * r4 * 0.95;
+        if (i4 === 0) g.moveTo(x4, y4); else g.lineTo(x4, y4);
+      }
+      g.closePath();
+      g.fill();
+      var crou = 0.45 + 0.4 * Math.abs(Math.sin(wob * 2));
+      g.strokeStyle = 'rgba(214,72,48,' + crou + ')';
+      g.lineWidth = 2.6;
+      g.lineCap = 'round';
+      var cracks = [[-14, -20, 3, -4], [8, -26, 16, -6], [-6, 6, 10, 22], [16, 2, 27, 14]];
+      for (var c4 = 0; c4 < cracks.length; c4++) {
+        var cc = cracks[c4];
+        g.beginPath();
+        g.moveTo(cc[0], cc[1]);
+        g.lineTo((cc[0] + cc[2]) / 2 + Math.sin(wob * 3 + c4) * 3, (cc[1] + cc[3]) / 2);
+        g.lineTo(cc[2], cc[3]);
+        g.stroke();
+      }
+      g.fillStyle = '#d3402f';
+      g.beginPath();
+      g.ellipse(-11, -10, 3.6, 4.4, 0, 0, TAU);
+      g.ellipse(11, -10, 3.6, 4.4, 0, 0, TAU);
+      g.fill();
+      g.fillStyle = 'rgba(255,214,170,0.9)';
+      g.beginPath();
+      g.arc(-11, -11, 1.4, 0, TAU);
+      g.arc(11, -11, 1.4, 0, TAU);
+      g.fill();
     } else if (type === 'nie') {
       // 孽：一大团墨。粗须先画，身体压住根部。
       g.strokeStyle = 'rgba(24,20,30,0.95)';
@@ -3099,7 +4334,7 @@
       ['', ''],
       ['五 域 各 有 驻 场 之 利', '#e8c98a'],
       ['药圃自复罡气 · 丹房符冷却减半', '#cfc0a4'],
-      ['剑冢剑气加道加威 · 祭坛雷法加威', '#cfc0a4'],
+      ['剑冢剑气加道加威 · 祭坛符咒效果翻倍', '#cfc0a4'],
       ['山门火墙焚妖 · 守哪座吃哪座', '#cfc0a4'],
       ['', ''],
       ['妖 气 满 三，当 夜 有 妖', '#c98a72'],
@@ -3293,6 +4528,9 @@
     if (shake > 0) shake -= dt;
     if (flash > 0) flash -= dt;
     if (fuCd > 0) fuCd -= dt;
+    // 演练中若被踢回白天（比如灯被撞灭），就当这堂课结束了
+    // 演练进了夜战之后若被踢回白天（灯被撞灭），就当这堂课结束了
+    if (tut.on && tut.step >= TUT_NIGHT0 && seg !== 'night') { finishTut(); return; }
     if (buffTipT > 0) buffTipT -= dt;
     if (actPress.t > 0) actPress.t -= dt;
 
@@ -3353,8 +4591,8 @@
       ctx.fillRect(0, 0, pcW, pcH);
       var pw = Math.min(340, pcW - 56);
       var pxx = pcW / 2 - pw / 2;
-      var py0 = pcH / 2 - 235;
-      panelRect(ctx, pxx, py0, pw, 566);
+      var py0 = pcH / 2 - 323;   // 面板高 646，减一半才居中
+      panelRect(ctx, pxx, py0, pw, 646);
       drawTaiji(ctx, pcW / 2, py0 + 62, 26, 'rgba(214,182,120,0.85)');
       inkText(ctx, '暂 停', pcW / 2, py0 + 132, 40, '#ffe6ac', 'center', 'bold', true);
       inkText(ctx, '第 ' + day + ' 夜 · ' + (seg === 'night' ? '守夜中' : '白昼'), pcW / 2, py0 + 170, 19, '#a99b84', 'center', 'normal', false);
@@ -3366,7 +4604,7 @@
       ctx.stroke();
       var btns = menuButtons(pcW / 2, py0 + 212, pw - 76);
       for (var bi2 = 0; bi2 < btns.length; bi2++) panelButton(ctx, btns[bi2]);
-      inkText(ctx, '心 静 则 灯 明', pcW / 2, py0 + 540, 17, 'rgba(190,164,116,0.7)', 'center', 'normal', false);
+      inkText(ctx, '心 静 则 灯 明', pcW / 2, py0 + 620, 17, 'rgba(190,164,116,0.7)', 'center', 'normal', false);
       menuRects = btns;
     } else {
       menuRects = null;
@@ -3393,7 +4631,8 @@
   function drawBuffTip() {
     if (buffTipT <= 0 || !buffTip) return;
     var a = clamp(Math.min((3.4 - buffTipT) * 6, buffTipT * 2.2), 0, 1);
-    var tw = 300, th = 44;
+    var th = buffTip2 ? 76 : 44;
+    var tw = buffTip2 ? 340 : 300;
     var tx = W / 2 - tw / 2, ty = 176 - (1 - a) * 10;
     ctx.save();
     ctx.globalAlpha = a;
@@ -3403,36 +4642,75 @@
     ctx.strokeStyle = 'rgba(232,201,138,0.7)';
     ctx.lineWidth = 1.6;
     ctx.stroke();
-    inkText(ctx, buffTip, W / 2, ty + th / 2, 17, '#ffe6ac', 'center', 'bold', true);
+    if (buffTip2) {
+      // 上排：这座域的驻场之利；下排：今夜天气
+      inkText(ctx, buffTip, W / 2, ty + 25, 16, '#ffe6ac', 'center', 'bold', true, tw - 24);
+      ctx.strokeStyle = 'rgba(232,201,138,0.26)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(tx + 28, ty + 45);
+      ctx.lineTo(tx + tw - 28, ty + 45);
+      ctx.stroke();
+      inkText(ctx, buffTip2, W / 2, ty + 59, 15, '#bcd6e8', 'center', '', false, tw - 24);
+    } else {
+      inkText(ctx, buffTip, W / 2, ty + th / 2, 17, '#ffe6ac', 'center', 'bold', true, tw - 20);
+    }
     ctx.restore();
     ctx.globalAlpha = 1;
   }
 
   /* 演练关的提示条与高亮：把该点的地方从暗里挖出来 */
   function drawTutHud() {
-    if (!tut.on) return;
+    if (!tut.on || tut.freePlay) return;
     var st = TUT_STEPS[tut.step];
     if (!st) return;
-    var h = null;
-    if (st.hl === 'lamp') h = { x: night.cx, y: night.cy, r: 168 };
-    else if (st.hl === 'joy') h = { x: W * 0.25, y: H - 148, r: 104 };
-    else if (st.hl === 'sword' && touchRects && touchRects.sword) {
-      h = { x: touchRects.sword.x, y: touchRects.sword.y, r: touchRects.sword.r + 20 };
-    } else if (st.hl === 'fu' && touchRects && touchRects.fu) {
-      h = { x: touchRects.fu.x, y: touchRects.fu.y, r: touchRects.fu.r + 20 };
+    var hs = [];
+    if (st.hl === 'domains' || st.hl === 'buff') {
+      for (var di2 = 0; di2 < domains.length; di2++) {
+        hs.push({ x: domains[di2].x, y: domains[di2].y, r: 80 });
+      }
+    } else if (st.hl === 'lamp' || st.hl === 'lamp2') {
+      hs.push({ x: night.cx, y: night.cy + 168, r: 150 });
+    } else if (st.hl === 'joy') {
+      hs.push({ x: 130, y: H - 170, r: 94 });
+    } else if (st.hl === 'sword') {
+      hs.push({ x: W - 130, y: H - 190, r: 94 });
+    } else if (st.hl === 'fu') {
+      hs.push({ x: W - 250, y: H - 268, r: 72 });
+    } else if (buttonRects && buttonRects.acts) {
+      var ti = st.hl === 'xiu' ? 0 : (st.hl === 'lian' ? 1 : (st.hl === 'cai' ? 2 : -1));
+      if (ti >= 0 && buttonRects.acts[ti]) {
+        var ab = buttonRects.acts[ti];
+        hs.push({ x: ab.x - 9, y: ab.y - 9, w: ab.w + 18, h: ab.h + 18, rect: true, rad: 22 });
+      } else if (st.hl === 'night' && buttonRects.night) {
+        var nb = buttonRects.night;
+        hs.push({ x: nb.x - 9, y: nb.y - 9, w: nb.w + 18, h: nb.h + 18, rect: true, rad: 22 });
+      }
     }
     ctx.save();
     ctx.fillStyle = 'rgba(4,5,8,0.58)';
     ctx.beginPath();
     ctx.rect(0, 0, W, H);
-    if (h) ctx.arc(h.x, h.y, h.r, 0, TAU, true);
-    ctx.fill();
-    if (h) {
-      var pu = 0.6 + Math.sin(tAll * 4.5) * 0.4;
-      ctx.strokeStyle = 'rgba(255,220,140,' + (0.45 + pu * 0.5) + ')';
-      ctx.lineWidth = 3;
+    for (var hi = 0; hi < hs.length; hi++) {
+      if (hs[hi].rect) roundRectPath(ctx, hs[hi].x, hs[hi].y, hs[hi].w, hs[hi].h, hs[hi].rad || 20);
+      else {
+        // 先 moveTo 到圆弧起点，否则 arc 会从上一点拉一条斜线过来
+        ctx.moveTo(hs[hi].x + hs[hi].r, hs[hi].y);
+        ctx.arc(hs[hi].x, hs[hi].y, hs[hi].r, 0, TAU);
+      }
+    }
+    // 用奇偶规则：多个洞叠在一起也不会互相抵消
+    ctx.fill('evenodd');
+    var pu = 0.6 + Math.sin(tAll * 4.5) * 0.4;
+    ctx.strokeStyle = 'rgba(255,220,140,' + (0.45 + pu * 0.5) + ')';
+    ctx.lineWidth = 3;
+    for (var hj = 0; hj < hs.length; hj++) {
       ctx.beginPath();
-      ctx.arc(h.x, h.y, h.r, 0, TAU);
+      if (hs[hj].rect) {
+        roundRectPath(ctx, hs[hj].x, hs[hj].y, hs[hj].w, hs[hj].h, hs[hj].rad || 20);
+      } else {
+        ctx.arc(hs[hj].x, hs[hj].y, hs[hj].r, 0, TAU);
+      }
       ctx.stroke();
     }
     ctx.restore();
@@ -3447,11 +4725,27 @@
     inkText(ctx, st.txt, W / 2, by + 30, 20, '#ffe6ac', 'center', 'bold', true, bw - 26);
     var dots = TUT_STEPS.length;
     for (var i = 0; i < dots; i++) {
-      var dx2 = W / 2 - (dots - 1) * 13 + i * 26;
-      if (i <= tut.step) dot(ctx, dx2, by + 58, 5, '#d9a545');
-      else dot(ctx, dx2, by + 58, 5, 'rgba(150,138,120,0.45)');
+      var dx2 = W / 2 - (dots - 1) * 11 + i * 22;
+      if (i <= tut.step) dot(ctx, dx2, by + 58, 4.5, '#d9a545');
+      else dot(ctx, dx2, by + 58, 4.5, 'rgba(150,138,120,0.45)');
     }
-    if (tut.step === 0) {
+
+    // 五域之利：垫一块板，别压在域图上
+    if (st.hl === 'buff') {
+      var cy0 = 288;
+      roundRect(ctx, W / 2 - 216, cy0 - 26, 432, 190, 12);
+      ctx.fillStyle = 'rgba(14,12,9,0.88)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(232,201,138,0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      for (var bi9 = 0; bi9 < TUT_BUFFS.length; bi9++) {
+        var ry2 = cy0 + bi9 * 34;
+        inkText(ctx, TUT_BUFFS[bi9][0], W / 2 - 96, ry2, 17, '#e8c98a', 'right', 'bold', true);
+        inkText(ctx, TUT_BUFFS[bi9][1], W / 2 - 82, ry2, 15, 'rgba(220,206,182,0.92)', 'left', '', true);
+      }
+    }
+    if (st.hl === 'domains' || st.hl === 'buff' || (seg === 'night' && tut.step === TUT_NIGHT0)) {
       var bl2 = 0.5 + Math.sin(tAll * 3) * 0.4;
       inkText(ctx, '点 一 下 继 续', W / 2, by + bh + 34, 18, 'rgba(255,230,172,' + bl2 + ')', 'center', 'bold', true);
     }
@@ -3460,7 +4754,7 @@
   /* 右上角的暂停键 */
   var pauseRect = null;
   function drawPauseBtn() {
-    if (paused || tut.on) { pauseRect = null; return; }
+    if (paused || tut.on || phase !== 'playing') { pauseRect = null; return; }
     var bx = W - 54, by = 46, r = 26;
     ctx.beginPath();
     ctx.arc(bx, by, r, 0, TAU);
@@ -3482,7 +4776,8 @@
       { key: 'resume', label: '继续守夜', x: cx - w / 2, y: top, w: w, h: 66 },
       { key: 'restart', label: '重开一局', x: cx - w / 2, y: top + 80, w: w, h: 66 },
       { key: 'home', label: '返回主界面', x: cx - w / 2, y: top + 160, w: w, h: 66 },
-      { key: 'music', label: '音　乐：' + (bgm.on ? '开' : '关'), x: cx - w / 2, y: top + 240, w: w, h: 66 }
+      { key: 'music', label: '音　乐：' + (bgm.on ? '开' : '关'), x: cx - w / 2, y: top + 240, w: w, h: 66 },
+      { key: 'tut', label: '重看演练', x: cx - w / 2, y: top + 320, w: w, h: 66 }
     ];
   }
 
@@ -3577,19 +4872,92 @@
     if (phase === 'won' || phase === 'lost') { resetGame(); return; }
     if (seg === 'dawn') { if (dawnT > 0.5) nextDay(); return; }
 
-    if (seg === 'day') {
-      // 按钮
-      if (buttonRects) {
-        var acts = ['xiu', 'lian', 'cai'];
-        for (var i = 0; i < buttonRects.acts.length; i++) {
-          if (inRect(p, buttonRects.acts[i])) {
-            actPress.i = i; actPress.t = 0.16;
-            doAct(acts[i]);
+    // 道行面板开着：点一格就通，点别处关掉
+    if (daoMenu) {
+      if (daoRects) {
+        for (var di3 = 0; di3 < daoRects.length; di3++) {
+          if (inRect(p, daoRects[di3])) {
+            for (var dj3 = 0; dj3 < DAO_NODES.length; dj3++) {
+              if (DAO_NODES[dj3].id === daoRects[di3].id) { pickDao(DAO_NODES[dj3]); break; }
+            }
             return;
           }
         }
-        if (inRect(p, buttonRects.night)) { startNight(); return; }
-        if (inRect(p, buttonRects.abandon)) { if (sel >= 0) abandonDomain(sel); return; }
+      }
+      daoMenu = false;
+      sfx.tap();
+      return;
+    }
+
+    // 事务面板开着：签到、领任务，点别处关掉
+    if (taskMenu) {
+      if (taskRects) {
+        for (var ti2 = 0; ti2 < taskRects.length; ti2++) {
+          var tr = taskRects[ti2];
+          if (!inRect(p, tr)) continue;
+          if (tr.kind === 'sign') doSign();
+          else {
+            for (var qi2 = 0; qi2 < QUESTS.length; qi2++) {
+              if (QUESTS[qi2].id === tr.id) { claimQuest(QUESTS[qi2]); break; }
+            }
+          }
+          return;
+        }
+      }
+      taskMenu = false;
+      sfx.tap();
+      return;
+    }
+
+    // 造器面板开着：点一件就造，点别处关掉
+    if (gearMenu) {
+      if (gearRects) {
+        for (var gi = 0; gi < gearRects.length; gi++) {
+          if (inRect(p, gearRects[gi])) { makeGear(gearRects[gi].key); return; }
+        }
+      }
+      gearMenu = false;
+      sfx.tap();
+      return;
+    }
+
+    if (seg === 'day') {
+      // 按钮
+      if (buttonRects) {
+        if (buttonRects.gear && inRect(p, buttonRects.gear)) {
+          if (tut.on) return;
+          gearMenu = !gearMenu;
+          sfx.tap();
+          return;
+        }
+        if (buttonRects.task && inRect(p, buttonRects.task)) {
+          if (tut.on) return;
+          taskMenu = !taskMenu;
+          sfx.tap();
+          return;
+        }
+        if (buttonRects.dao && inRect(p, buttonRects.dao)) {
+          if (tut.on) return;
+          daoMenu = !daoMenu;
+          sfx.tap();
+          return;
+        }
+        var acts = ['xiu', 'lian', 'cai'];
+        for (var i = 0; i < buttonRects.acts.length; i++) {
+          if (inRect(p, buttonRects.acts[i])) {
+            // 演练只认当前这一课该按的那颗
+            if (tut.on && TUT_STEPS[tut.step] && TUT_STEPS[tut.step].hl !== acts[i]) return;
+            actPress.i = i; actPress.t = 0.16;
+            doAct(acts[i]);
+            if (tut.on && TUT_STEPS[tut.step] && TUT_STEPS[tut.step].hl === acts[i]) tutNext();
+            return;
+          }
+        }
+        if (inRect(p, buttonRects.night)) {
+          if (tut.on) { if (tut.step === TUT_NIGHT0 - 1) startTutNight(); return; }
+          startNight(); return;
+        }
+        if (inRect(p, buttonRects.abandon)) { if (tut.on) return; if (sel >= 0) abandonDomain(sel); return; }
       }
       // 域
       for (i = 0; i < domains.length; i++) {
@@ -3603,6 +4971,8 @@
       }
     } else if (seg === 'night' && night) {
       if (touchRects) {
+        var kc0 = hitFuCard(p);
+        if (kc0) { fuSel = kc0; sfx.tap(); return; }
         if (dist(p.x, p.y, touchRects.sword.x, touchRects.sword.y) < touchRects.sword.r + 12) { slash(night); return; }
         if (dist(p.x, p.y, touchRects.fu.x, touchRects.fu.y) < touchRects.fu.r + 12) { castFu(night); return; }
       }
@@ -3614,7 +4984,7 @@
     var lower = (e.key || '').toLowerCase();
     if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'spacebar', 'tab'].indexOf(lower) >= 0) e.preventDefault();
 
-    if (lower === 'p' || lower === 'escape') { if (phase === 'playing') paused = !paused; return; }
+    if (lower === 'p' || lower === 'escape') { if (phase === 'playing') { paused = !paused; gearMenu = false; taskMenu = false; daoMenu = false; } return; }
     if (phase === 'title') { resetGame(); return; }
     if (phase === 'won' || phase === 'lost') { resetGame(); return; }
 
@@ -3624,6 +4994,9 @@
       if (lower === '1') doAct('xiu');
       else if (lower === '2') doAct('lian');
       else if (lower === '3') doAct('cai');
+      else if (lower === '4') makeGear('jian');
+      else if (lower === '5') makeGear('deng');
+      else if (lower === '6') makeGear('fu');
       else if (lower === 'enter' || lower === ' ') startNight();
       else if (lower === 'x') { if (sel >= 0) abandonDomain(sel); }
       else if (lower === 'q' || lower === 'arrowleft') {
@@ -3640,6 +5013,10 @@
 
     if (seg === 'night') {
       if (lower === 'k') { if (night) castFu(night); return; }
+      if (lower === '1') { fuSel = 'lei'; sfx.tap(); return; }
+      if (lower === '2') { fuSel = 'ding'; sfx.tap(); return; }
+      if (lower === '3') { fuSel = 'huo'; sfx.tap(); return; }
+      if (lower === '4') { fuSel = 'hu'; sfx.tap(); return; }
       keys[lower] = true;
     }
   });
@@ -3663,6 +5040,7 @@
           if (b.key === 'resume') paused = false;
           else if (b.key === 'restart') { paused = false; resetGame(); }
           else if (b.key === 'music') { bgm.on = !bgm.on; if (bgm.on) { bgm.step = 0; bgm.nextT = 0; } }
+          else if (b.key === 'tut') { paused = false; tut.done = false; startTut(); }
           else if (b.key === 'home') { paused = false; phase = 'title'; resetGame(); phase = 'title'; }
           e.preventDefault();
           return;
@@ -3676,6 +5054,9 @@
 
     if (pauseRect && dist(p.x, p.y, pauseRect.x, pauseRect.y) < pauseRect.r + 12) {
       paused = true;
+      gearMenu = false;
+      taskMenu = false;
+      daoMenu = false;
       sfx.tap();
       e.preventDefault();
       return;
@@ -3684,6 +5065,10 @@
     if (showTutorial) { showTutorial = false; e.preventDefault(); return; }
     // 演练第一课：点一下翻页
     if (tut.on && tut.step === 0) { tutNext(); e.preventDefault(); return; }
+    // 白天这几课：认完域、看完五域之利
+    if (tut.on && seg === 'day' && tut.step === 4) { tutNext(); e.preventDefault(); return; }
+    // 夜里第一课：点一下翻页
+    if (tut.on && seg === 'night' && tut.step === TUT_NIGHT0) { tutNext(); e.preventDefault(); return; }
 
     if (phase === 'title' || phase === 'won' || phase === 'lost') {
       resetGame();
@@ -3698,6 +5083,8 @@
     // 夜里：左下摇杆 + 两个技能键
     if (seg === 'night' && night) {
       if (touchRects) {
+        var kc1 = hitFuCard(p);
+        if (kc1) { fuSel = kc1; sfx.tap(); e.preventDefault(); return; }
         if (dist(p.x, p.y, touchRects.sword.x, touchRects.sword.y) < touchRects.sword.r + 14) {
           slash(night); e.preventDefault(); return;
         }
@@ -3809,6 +5196,18 @@
     if (seg === 'day') {
       if (now - aiT < 260) return;
       aiT = now;
+      // 演练：跟着提示一步步走
+      if (tut.on) {
+        var tstep = TUT_STEPS[tut.step];
+        if (!tstep) return;
+        if (tstep.hl === 'domains' || tstep.hl === 'buff') { tutNext(); return; }
+        if (tstep.hl === 'xiu' || tstep.hl === 'lian' || tstep.hl === 'cai') {
+          if (doAct(tstep.hl)) tutNext();
+          return;
+        }
+        if (tstep.hl === 'night') { startTutNight(); return; }
+        return;
+      }
       // 有域快撑不住了，趁还亮着拆了
       var worst = -1, wq = 0;
       for (var di = 0; di < domains.length; di++) {
@@ -3820,6 +5219,11 @@
         for (var gi = 0; gi < domains.length; gi++) {
           if (domains[gi].gray) { startNight(gi); return; }
         }
+      }
+      // 药够了就先造器，把这条线也跑一遍
+      for (var gk1 = 0; gk1 < GEAR_ORDER.length; gk1++) {
+        var gkey = GEAR_ORDER[gk1], gdef = GEAR_DEF[gkey], glv = gear[gkey];
+        if (glv < gdef.max && yao >= gdef.cost[glv] + 2) { makeGear(gkey); return; }
       }
       var did;
       if (yaoqi >= YAO_ATK) did = doAct('cai');
@@ -3847,7 +5251,14 @@
         aiMove.x = 0; aiMove.y = 0;
       }
       slash(n);
-      if (fu > 0 && n.monsters.length > 6) castFu(n);
+      if (fu > 0 && n.monsters.length > 6 && fuCd <= 0) {
+        // 自动机轮着放符，几条分支都跑一遍
+        aiFuN++;
+        var ks = ['lei', 'ding', 'huo', 'hu'];
+        var kk2 = ks[aiFuN % ks.length];
+        if (fu < FU_KIND[kk2].cost) kk2 = 'lei';
+        castFu(n, false, kk2);
+      }
     }
   };
 
@@ -3865,6 +5276,7 @@
     oy = (cssH - H * fitScale) / 2;
   }
 
+  loadSave();          // 先把一生的账读回来，再开这一局（签到与本局奖励才能补齐）
   resetGame();
   phase = 'title';
   seg = 'day';
