@@ -28,6 +28,17 @@ site/
 
 别改回小框内嵌 iframe：720×1280 的界面缩到 320 宽只有 44%，字看不清、按钮点不中。也**别用 `<dialog>` 做这层**——dialog 在 top layer 会把 iframe 内的触摸吞掉（实测点击和拖动都失效），普通 `position:fixed` 的 div 才收得到。
 
+## 游戏本体怎么更新
+
+`play/changming.html` 是从 `E:\DSH游戏工作室\1长明\changming` 构建出来的单文件，不要手改；那边改完 `game.js` 后：
+
+1. 把 `game.js`、`game.json`、`assets/`、`.studio/` 复制到 `I:\个人简历与作品集\_build\cm-build`
+2. 对该目录跑一次 Game Studio 构建（在 DSH 会话里让 agent 跑），产物是 `_build/cm-build/dist/index.html`
+3. 用它覆盖 `site/play/changming.html`，再把首页/简历里的行数与体积同步一下（`_build/bump_numbers.py` 有现成替换）
+4. 部署
+
+**2026-12-02 踩过的坑**：站点一度用的是 11-27 的旧构建，那版教学关里 `sel` 还是 -1，`drawNightHUD` 读 `domains[sel].name` 每帧抛 TypeError，导致 HUD、摇杆、技能钮全都不画——玩家看到的就是"一点图标都没有"。换最新构建后解决。以后同步必须重新构建，不能只拷 `dist/index.html` 的旧文件。
+
 ## 改东西
 
 - 换文案：直接改 `index.html` / `resume.html`
