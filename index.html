@@ -91,13 +91,20 @@
       <div class="work">
         <div class="work-media" data-in>
           <div class="phone-bar"><span>CHANGMING · 720 × 1280</span><span>PLAYABLE</span></div>
-          <p class="muted phone-tip">手机可全屏竖屏游玩</p>
+          <p class="muted phone-tip">点封面全屏试玩，竖屏更好操作</p>
           <div class="phone">
-            <iframe src="play/changming.html" loading="lazy" title="长明：守灯廿一夜 可玩版"></iframe>
+            <img class="phone-cover" src="assets/img/changming-day.webp" alt="《长明》白天界面：五座域绕长明灯分布" width="720" height="1280" loading="lazy">
+            <button class="phone-play" type="button" aria-label="全屏试玩《长明：守灯廿一夜》">
+              <span class="play-ring" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+              </span>
+              <span class="play-label">试玩</span>
+            </button>
+            <span class="phone-note">竖屏 · 约 10 分钟一局</span>
           </div>
           <div class="phone-links">
-            <a class="btn btn-sm btn-line" href="play/changming.html" target="_blank" rel="noopener">全屏试玩</a>
             <a class="btn btn-sm btn-line" href="play/changming.html" target="_blank" rel="noopener">新窗口打开</a>
+            <a class="btn btn-sm btn-line" href="play/changming.html">本页直接进游戏</a>
           </div>
         </div>
 
@@ -434,6 +441,11 @@
   </div>
 </footer>
 
+<div class="play-layer" id="play-layer" hidden>
+  <button type="button" class="play-close" id="play-close" aria-label="退出全屏">退出</button>
+  <iframe id="play-frame" title="长明：守灯廿一夜 可玩版"></iframe>
+</div>
+
 <dialog id="shot-dialog" aria-label="截图放大">
   <img id="shot-img" src="" alt="">
   <button type="button" class="shot-close" id="shot-close" aria-label="关闭">关闭</button>
@@ -441,6 +453,28 @@
 
 <script>
 (function () {
+  // 全屏试玩：小框里塞 iframe 装不下 720×1280 的界面，点封面进全屏
+  var layer = document.getElementById('play-layer');
+  var pframe = document.getElementById('play-frame');
+  var playBtn = document.querySelector('.phone-play');
+  if (layer && pframe && playBtn) {
+    var openPlay = function () {
+      if (!pframe.getAttribute('src')) pframe.src = 'play/changming.html';
+      layer.hidden = false;
+      document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+    };
+    var closePlay = function () {
+      layer.hidden = true;
+      pframe.src = 'about:blank';
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+    };
+    playBtn.addEventListener('click', openPlay);
+    document.getElementById('play-close').addEventListener('click', closePlay);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !layer.hidden) closePlay(); });
+  }
+
   var dlg = document.getElementById('shot-dialog');
   var img = document.getElementById('shot-img');
   document.querySelectorAll('[data-shot]').forEach(function (btn) {
