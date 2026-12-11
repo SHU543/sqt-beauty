@@ -466,7 +466,7 @@ html:not(.no-js) [data-in].in { opacity: 1; transform: none; }
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
-  margin-top: 16px;
+  margin-top: 26px;
 }
 .num-card {
   border: 1px solid var(--line);
@@ -503,6 +503,7 @@ html:not(.no-js) [data-in].in { opacity: 1; transform: none; }
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(258px, 1fr));
   gap: 16px;
+  margin-top: 34px;
 }
 .tech-grid .card { padding: 24px 26px; }
 .tech-grid h3 { font-size: 16.5px; margin-bottom: 8px; }
