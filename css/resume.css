@@ -264,6 +264,70 @@ code {
 }
 .timeline p { margin: 2px 0 0; font-size: 13px; line-height: 1.62; color: var(--fg-2); }
 
+/* ---------- 求职意向 ---------- */
+.intent { display: grid; gap: 12px; }
+.intent-row { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; }
+.intent-k {
+  font-size: 12px;
+  line-height: 1.6;
+  letter-spacing: .08em;
+  color: var(--accent);
+  border-left: 2px solid var(--accent);
+  padding-left: 8px;
+}
+.intent-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.intent-list li {
+  position: relative;
+  padding-left: 12px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--fg-2);
+}
+.intent-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .66em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: .6;
+}
+
+/* ---------- 项目经历：STAR 四段 ---------- */
+.star { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.star li { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: start; }
+.star b {
+  font-family: var(--serif);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-align: center;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  border-radius: 6px;
+  padding: 2px 0;
+}
+.star p { margin: 0; font-size: 14px; line-height: 1.8; color: var(--fg-2); }
+.star em { font-style: normal; font-weight: 600; color: var(--fg); }
+.star .num { font-size: .96em; }
+
+/* 项目里"老实说"的补充块 */
+.proj-note {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px dashed color-mix(in srgb, var(--fg-3) 42%, transparent);
+  border-radius: 10px;
+}
+.proj-note p { margin: 0; font-size: 13px; line-height: 1.78; color: var(--fg-2); }
+.proj-note b { color: var(--fg); }
+
+.proj-lite .proj-head h3 { font-size: 18px; }
+
+.side-foot-p { margin: 0; font-size: 13px; line-height: 1.75; color: var(--fg-2); }
+
 /* ---------- 页脚 ---------- */
 .site-foot { margin-top: 8px; }
 
@@ -274,6 +338,10 @@ code {
   .cap-grid { grid-template-columns: 1fr; }
   .resume .resume-sec { padding: 22px 0; }
   .contact-line li + li::before { margin: 0 10px; }
+  .intent-row { grid-template-columns: 1fr; gap: 6px; }
+  .intent-k { border-left-width: 2px; }
+  .star li { grid-template-columns: 1fr; gap: 4px; }
+  .star b { justify-self: start; padding: 2px 10px; text-align: left; }
 }
 
 /* ---------- A4 打印（一到两页） ---------- */
@@ -321,6 +389,22 @@ code {
   .proj-list b { font-size: 8.4pt; }
 
   .flow li { font-size: 8.2pt; line-height: 1.46; margin-top: 3pt; }
+
+  .intent { gap: 3pt; }
+  .intent-row { grid-template-columns: 24pt 1fr; gap: 6pt; }
+  .intent-k { font-size: 7.6pt; padding-left: 5pt; }
+  .intent-list { gap: 1pt; }
+  .intent-list li { font-size: 8.2pt; line-height: 1.5; padding-left: 7pt; }
+
+  .star { gap: 3pt; margin-top: 4pt; }
+  .star li { grid-template-columns: 30pt 1fr; gap: 5pt; }
+  .star b { font-size: 7.4pt; padding: .5pt 0; }
+
+  .star p { font-size: 8.2pt; line-height: 1.46; }
+  .proj-note { margin-top: 3pt; padding: 4pt 6pt; }
+  .proj-note p { font-size: 7.8pt; line-height: 1.42; }
+  .side-foot-p { font-size: 7.9pt; line-height: 1.45; }
+  .proj-lite .proj-head h3 { font-size: 11pt; }
 
   .card, .side-card {
     break-inside: avoid;

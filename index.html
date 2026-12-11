@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>舒庆涛 · 长明 | 一个人做完的游戏，点开就能玩</title>
-<meta name="description" content="《长明：守灯廿一夜》：一个人 + AI 智能体完成的竖屏单文件游戏。玩法、数值、代码美术、四端打包与上架物料的一条产线，网页内可直接试玩。">
+<title>舒庆涛 · 虚拟现实技术应用 | AI 小游戏与 UE 交互程序作品集</title>
+<meta name="description" content="大专在读，2027 届，虚拟现实技术应用专业。一个网页里点开就能玩的单文件小游戏；一个已打包成 Windows exe 的 UE 5.8.2 纯蓝图疏散漫游工程。团队项目里哪块是我做的，页面上写明。">
 <meta name="theme-color" content="#0d0f11">
 <meta property="og:type" content="website">
-<meta property="og:title" content="长明：守灯廿一夜 — 一个人做完的游戏">
-<meta property="og:description" content="一人 + AI 智能体，从玩法定型到上架物料的一条产线。网页内可直接试玩。">
+<meta property="og:title" content="舒庆涛 · 两个方向的作品集：AI 小游戏与虚拟现实技术应用">
+<meta property="og:description" content="能点开玩的单文件 H5 小游戏，和已经打包跑过的 UE 纯蓝图疏散漫游。">
 <meta property="og:image" content="assets/img/changming-cover-16x9.webp">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/portfolio.css">
@@ -23,11 +23,10 @@
       <span>舒庆涛</span>
     </a>
     <nav class="nav-links" aria-label="页面导航">
-      <a href="#changming">长明</a>
-      <a href="#play">玩法</a>
-      <a href="#tech">技术</a>
-      <a href="#ship">发布</a>
-      <a href="#contact">联系</a>
+      <a href="#works">作品</a>
+      <a href="#game">AI 小游戏</a>
+      <a href="#vr">虚拟现实</a>
+      <a href="resume.html">简历</a>
     </nav>
     <a class="btn btn-line btn-sm" href="resume.html">简历</a>
   </div>
@@ -36,7 +35,7 @@
 <main id="top">
 
   <!-- ========== Hero ========== -->
-  <section class="hero">
+  <section class="hero" aria-labelledby="hero-h">
     <div class="hero-night" aria-hidden="true">
       <span class="hero-lamp"></span>
       <span class="hero-ridge back"></span>
@@ -44,48 +43,90 @@
     </div>
 
     <div class="wrap hero-inner">
-      <p class="eyebrow">AI-NATIVE GAME DEVELOPMENT · ONE PERSON</p>
-      <h1>一个人，<br>做完一盏灯</h1>
-      <p class="lead hero-lead">一人 + AI 智能体，从玩法定型到商店物料的一条产线。
-        灯在山心，山外是妖——竖屏单文件游戏《长明：守灯廿一夜》，点开就能玩。</p>
+      <p class="eyebrow">PORTFOLIO · 2027 届 · 虚拟现实技术应用</p>
+      <h1 id="hero-h">一个点开就玩，<br>一个打包跑过</h1>
+      <p class="lead hero-lead">大专在读，虚拟现实技术应用专业，2027 届，找实习。
+        做过两件事：一个网页里点开就能玩的单文件小游戏，一个已经打包成 exe 的 UE 纯蓝图疏散漫游工程。
+        团队项目我会写明哪块是我做的、哪块没做完。</p>
 
       <div class="hero-cta">
-        <a class="btn btn-solid" href="play/changming.html" target="_blank" rel="noopener">立即试玩</a>
-        <a class="btn btn-line" href="resume.html">看简历</a>
+        <a class="btn btn-solid" href="#works">先看作品</a>
+        <a class="btn btn-line" href="resume.html">简历页 · 可存 PDF</a>
       </div>
 
       <dl class="metrics">
         <div>
-          <dt>一人</dt>
-          <dd>独立开发：玩法 · 数值 · 代码美术 · 打包 · 上架物料</dd>
+          <dt>0<small>个</small></dt>
+          <dd>外部依赖：无 CDN、无字体，断网可玩</dd>
         </div>
         <div>
-          <dt>5,280<small>行</small></dt>
-          <dd>游戏逻辑，单文件、无框架</dd>
+          <dt>5,289<small>行</small></dt>
+          <dd>单文件 H5 游戏，gzip 后 62 KB</dd>
         </div>
         <div>
-          <dt>0<small>张</small></dt>
-          <dd>外部图片，画面全部代码画</dd>
+          <dt>21<small>个</small></dt>
+          <dd>UE 5.8.2 纯蓝图，配 429 个资产</dd>
         </div>
         <div>
-          <dt>62<small>KB</small></dt>
-          <dd>Web 首包（gzip），断网可玩</dd>
+          <dt>869<small>MB</small></dt>
+          <dd>打包体积，exe 启动 6 次 0 条 Fatal</dd>
         </div>
         <div>
-          <dt>四端</dt>
-          <dd>Web / Android / 微信小游戏 / TapTap 物料</dd>
+          <dt>8<small>场景</small></dt>
+          <dd>Unity 2D，60 个 C# 脚本 1.23 万行</dd>
         </div>
       </dl>
     </div>
   </section>
 
-  <!-- ========== 01 主作品 ========== -->
-  <section class="section" id="changming">
+  <!-- ========== 01 两个入口 ========== -->
+  <section class="section" id="works" aria-labelledby="works-h">
     <div class="wrap">
       <div class="section-head" data-in>
-        <span class="no">01 / 主作品</span>
-        <h2>长明：守灯廿一夜</h2>
-        <p>一盏灯，五座域，二十一夜。白天只有三个时辰，入夜只够守一座域。</p>
+        <span class="no">01 / 两个方向</span>
+        <h2 id="works-h">先挑一个进去看</h2>
+        <p>左边是能玩的，右边是能打包的。图都是从工程里截的，标了出自哪一步。</p>
+      </div>
+
+      <div class="entry-grid">
+        <article class="entry-card" data-in>
+          <div class="entry-media">
+            <img class="entry-cover entry-cover--poster"
+                 src="assets/img/changming-cover-2x3.webp" width="800" height="1200" loading="lazy"
+                 alt="《长明：守灯廿一夜》竖版封面：上方是一盏孤灯的光晕，下方写着“长明”两个发光的字和英文名 CHANGMING，最底下是夜色里的山影">
+          </div>
+          <div class="entry-body">
+            <span class="entry-kind">AI 小游戏 · 单文件 H5</span>
+            <h3>长明：守灯廿一夜</h3>
+            <p>五座域、二十一夜。白天三个时辰只能做一件事，入夜只够守一处。网页里点开就能玩，不装任何东西。</p>
+            <a class="entry-go" href="#game">进去看 →</a>
+          </div>
+        </article>
+
+        <article class="entry-card" data-in>
+          <div class="entry-media">
+            <img class="entry-cover entry-cover--hud"
+                 src="assets/img/vr-pie-hud.webp" width="1200" height="679" loading="lazy"
+                 alt="UE 打包工程的实际运行画面：六楼走廊里储物柜前有火焰，左上角是五步任务面板，第 2 步已打勾、第 3 步高亮，底部提示待操作第 3 号房间的门">
+          </div>
+          <div class="entry-body">
+            <span class="entry-kind">虚拟现实技术应用 · UE 5.8.2</span>
+            <h3>校园实训楼火灾逃生虚拟仿真漫游系统</h3>
+            <p>团队毕业设计里的交互程序：5 步疏散流程、任务 HUD、交互物判定，打包成 Windows exe 跑过。我做交互这一块。</p>
+            <a class="entry-go" href="#vr">进去看 →</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 02 AI 小游戏 ========== -->
+  <section class="section" id="game" aria-labelledby="game-h">
+    <div class="wrap">
+      <div class="section-head" data-in>
+        <span class="no">02 / AI 小游戏</span>
+        <h2 id="game-h">长明：守灯廿一夜</h2>
+        <p>一盏灯，五座域，二十一夜。竖屏单文件，键鼠和触屏都能玩。</p>
       </div>
 
       <div class="work">
@@ -93,7 +134,7 @@
           <div class="phone-bar"><span>CHANGMING · 720 × 1280</span><span>PLAYABLE</span></div>
           <p class="muted phone-tip">点封面全屏试玩，竖屏更好操作</p>
           <div class="phone">
-            <img class="phone-cover" src="assets/img/changming-day.webp" alt="《长明》白天界面：五座域绕长明灯分布" width="720" height="1280" loading="lazy">
+            <img class="phone-cover" src="assets/img/changming-day.webp" alt="《长明》白天界面：五座域绕长明灯分布在山心" width="720" height="1280" loading="lazy">
             <button class="phone-play" type="button" aria-label="全屏试玩《长明：守灯廿一夜》">
               <span class="play-ring" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
@@ -104,7 +145,6 @@
           </div>
           <div class="phone-links">
             <a class="btn btn-sm btn-line" href="play/changming.html" target="_blank" rel="noopener">新窗口打开</a>
-            <a class="btn btn-sm btn-line" href="play/changming.html">本页直接进游戏</a>
           </div>
         </div>
 
@@ -153,39 +193,13 @@
     </div>
   </section>
 
-  <!-- ========== 02 玩法视频 ========== -->
-  <section class="section" id="play">
+  <!-- ========== 03 核心循环与工程 ========== -->
+  <section class="section" id="loop" aria-labelledby="loop-h">
     <div class="wrap">
       <div class="section-head" data-in>
-        <span class="no">02 / 实机</span>
-        <h2>竖屏实机录屏</h2>
-        <p>1080 × 1920，无剪辑加速。不会自动播放。</p>
-      </div>
-
-      <div class="video-block" data-in>
-        <div class="video-frame">
-          <video controls preload="none" playsinline
-                 poster="assets/img/changming-night.webp"
-                 src="assets/video/changming-gameplay.mp4">
-            你的浏览器不支持内嵌视频，可直接<a href="assets/video/changming-gameplay.mp4">下载观看</a>。
-          </video>
-        </div>
-        <div class="video-side">
-          <h3>守一夜，看油还剩多少</h3>
-          <p>录的是真实一局的夜间段：守域、斩妖、灯火内外两种亮度。声音也是代码合成的五声音阶，没有音频文件。</p>
-          <p class="muted">视频 1080 × 1920 · 竖屏 · 约 3.2 MB</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========== 03 核心循环 ========== -->
-  <section class="section" id="loop">
-    <div class="wrap">
-      <div class="section-head" data-in>
-        <span class="no">03 / 核心循环</span>
-        <h2>一分钟看懂怎么玩</h2>
-        <p>所有系统都长在这一个循环上：白天的三选一换来夜里的防守力，守不住的代价会滚进下一轮。</p>
+        <span class="no">03 / 核心循环与工程</span>
+        <h2 id="loop-h">所有系统都长在这一个循环上</h2>
+        <p>白天的三选一换来夜里的防守力，守不住的代价滚进下一轮。下面每条技术点都为了一个具体后果。</p>
       </div>
 
       <ol class="loop" data-in>
@@ -227,94 +241,62 @@
         <div class="num-card"><b>3</b><span>时辰</span><em>白天只够做一件事</em></div>
         <div class="num-card"><b>油</b><span></span><em>灯油即命，一直往下掉</em></div>
       </div>
-    </div>
-  </section>
 
-  <!-- ========== 04 技术与工程 ========== -->
-  <section class="section" id="tech">
-    <div class="wrap">
-      <div class="section-head" data-in>
-        <span class="no">04 / 技术与工程</span>
-        <h2>每条技术点，都为了一个具体后果</h2>
-        <p>没有构建链、没有依赖树。全部是一个 HTML 文件里的原生代码。</p>
-      </div>
-
-      <div class="tech-grid">
-        <article class="card" data-in>
+      <div class="tech-grid" data-in>
+        <article class="card">
           <h3>单文件零依赖</h3>
           <p>一个 <code>index.html</code> 就是整个游戏，CSS、JS、音效、画面全在里头。上传哪个平台都不用改构建。</p>
         </article>
-        <article class="card" data-in>
+        <article class="card">
           <h3>Canvas 2D 自绘</h3>
           <p>画面逐帧现画：山形、灯火、妖魔、界面都不靠贴图。整个游戏 0 个 <code>&lt;img&gt;</code>。</p>
         </article>
-        <article class="card" data-in>
+        <article class="card">
           <h3>状态机与昼夜相位</h3>
           <p>标题 / 对局 / 胜 / 负四态，配昼、夜、拂晓三套音景与亮度。切态只改一个变量，不重载场景。</p>
         </article>
-        <article class="card" data-in>
+        <article class="card">
           <h3>键盘 + 触屏双输入</h3>
-          <p>键鼠是一套键位表（WASD / 空格 / J K / 1 2 3 / 回车 / Q E），触屏是拖动加两个技能钮。同一份逻辑两个入口。</p>
+          <p>键鼠一套键位表（WASD / 空格 / J K / 1 2 3 / 回车 / Q E），触屏是拖动加两个技能钮。同一份逻辑两个入口。</p>
         </article>
-        <article class="card" data-in>
-          <h3>零外部请求</h3>
-          <p>没有 CDN、字体、图标库、统计脚本。断网、飞行模式、塞进任意 WebView 都照玩。</p>
-        </article>
-        <article class="card" data-in>
+        <article class="card">
           <h3>首包 62 KB</h3>
           <p>源文件 203,509 字节，gzip 后 63,639 字节。秒开的体量，符合小游戏与 H5 渠道的首屏门槛。</p>
         </article>
-        <article class="card" data-in>
+        <article class="card">
           <h3>无头浏览器回归</h3>
           <p>三个脚本挂到 headless Chrome 的调试口：抓运行时异常、出一批固定尺寸截图、按时间表自动操作逐帧录屏。改完先跑脚本再看画面。</p>
         </article>
-        <article class="card" data-in>
-          <h3>规则表驱动</h3>
-          <p>五座域写成一张数据表（坐标、产出、配色），改数值不用动逻辑。调平衡只改表里几个数字。</p>
-        </article>
       </div>
     </div>
   </section>
 
-  <!-- ========== 05 代码美术 ========== -->
-  <section class="section" id="art">
-    <div class="wrap">
-      <div class="art">
-        <div class="art-text" data-in>
-          <p class="eyebrow">CODE-DRAWN ART</p>
-          <h2>美术是写出来的，不是画出来的</h2>
-          <p>全程没有用 AI 生图，也没有画过一张位图。人物、妖魔、山、光、按钮、图标，都是
-            SVG 路径或 Canvas 的绘图调用——按 slot 的尺寸与透明底对齐，换尺寸不会糊。</p>
-          <p>四个颜色定全局，改色就等于换一套皮：</p>
-          <ul class="palette">
-            <li><span class="sw" style="--c:#f7f4ec"></span><b>宣纸</b><code>#f7f4ec</code></li>
-            <li><span class="sw" style="--c:#1a1a18"></span><b>墨</b><code>#1a1a18</code></li>
-            <li><span class="sw" style="--c:#c9862b"></span><b>灯火</b><code>#c9862b</code></li>
-            <li><span class="sw" style="--c:#b23a2b"></span><b>朱砂</b><code>#b23a2b</code></li>
-          </ul>
-          <p class="muted">零版权风险：没有任何第三方素材、字体或图库条目，商店审核与软著登记都不用追来源。</p>
-        </div>
-
-        <figure class="art-figure" data-in>
-          <img src="assets/img/changming-icon-256.png" width="256" height="256" loading="lazy"
-               alt="长明 应用图标：宣纸底色上一盏暖黄的长明灯，墨线勾出灯身">
-          <figcaption>应用图标 256 × 256，同样由代码绘制后导出。</figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========== 06 发布与合规 ========== -->
-  <section class="section" id="ship">
+  <!-- ========== 04 实机与四端 ========== -->
+  <section class="section" id="ship" aria-labelledby="ship-h">
     <div class="wrap">
       <div class="section-head" data-in>
-        <span class="no">06 / 发布与合规</span>
-        <h2>一次打包，四端产物</h2>
-        <p>同一份 <code>index.html</code> 分发到四个渠道，物料按各平台规格导出。</p>
+        <span class="no">04 / 实机与四端</span>
+        <h2 id="ship-h">一次打包，四端产物</h2>
+        <p>同一份 <code>index.html</code> 分发到四个渠道，物料按各平台规格导出。录屏是真实一局，不加速。</p>
       </div>
 
-      <div class="ship-grid">
-        <article class="card ship-card" data-in>
+      <div class="video-block" data-in>
+        <div class="video-frame">
+          <video controls preload="none" playsinline
+                 poster="assets/img/changming-night.webp"
+                 src="assets/video/changming-gameplay.mp4">
+            你的浏览器不支持内嵌视频，可直接<a href="assets/video/changming-gameplay.mp4">下载观看</a>。
+          </video>
+        </div>
+        <div class="video-side">
+          <h3>守一夜，看油还剩多少</h3>
+          <p>录的是真实一局的夜间段：守域、斩妖、灯火内外两种亮度。声音也是代码合成的五声音阶，没有音频文件。</p>
+          <p class="muted">视频 1080 × 1920 · 竖屏 · 约 3.2 MB · 不会自动播放</p>
+        </div>
+      </div>
+
+      <div class="ship-grid" data-in>
+        <article class="card ship-card">
           <h3>Web 单文件</h3>
           <ul class="spec">
             <li><b>产物</b><span>index.html</span></li>
@@ -324,7 +306,7 @@
           <p class="muted">可直接贴到任意静态托管；zip 里 index.html 在根目录。</p>
         </article>
 
-        <article class="card ship-card" data-in>
+        <article class="card ship-card">
           <h3>Android APK</h3>
           <ul class="spec">
             <li><b>产物</b><span>game.apk</span></li>
@@ -334,7 +316,7 @@
           <p class="muted">已签名，供 TapTap 测试服与自测安装。</p>
         </article>
 
-        <article class="card ship-card" data-in>
+        <article class="card ship-card">
           <h3>微信小游戏</h3>
           <ul class="spec">
             <li><b>产物</b><span>wx-minigame/</span></li>
@@ -344,7 +326,7 @@
           <p class="muted">同一份 game.js 编译进小游戏运行时，含首屏合规弹窗与胶囊安全区。</p>
         </article>
 
-        <article class="card ship-card" data-in>
+        <article class="card ship-card">
           <h3>TapTap 物料</h3>
           <ul class="spec">
             <li><b>图标</b><span>512 × 512 · 1024 × 1024</span></li>
@@ -352,74 +334,182 @@
             <li><b>视频</b><span>1080 × 1920，3.2 MB</span></li>
             <li><b>封面</b><span>16:9 / 2:3 / 1:1</span></li>
           </ul>
-          <p class="muted">商店页文案中英两版已写好，含键位与触屏操作说明。</p>
+          <p class="muted">商店页文案中英两版，含键位与触屏操作说明。</p>
         </article>
       </div>
 
-      <div class="automation" data-in>
-        <div>
-          <h3>一键同步</h3>
-          <p>打包脚本把游戏源码同步进各端目录，重新生成 Web 包、APK 与小游戏包，避免手工拷错版本。</p>
+      <p class="muted small-note">打包脚本把游戏源码同步进各端目录再重新出包，避免手工拷错版本；软著材料的源程序与说明书也由脚本从代码与文档生成 docx / pdf 两版。免费、无内购、无广告、无数据上报。</p>
+    </div>
+  </section>
+
+  <!-- ========== 05 虚拟现实 ========== -->
+  <section class="section" id="vr" aria-labelledby="vr-h">
+    <div class="wrap">
+      <div class="section-head" data-in>
+        <span class="no">05 / 虚拟现实技术应用</span>
+        <h2 id="vr-h">虚拟现实这一块，我从交互层进场</h2>
+        <p>专业是虚拟现实技术应用。团队毕业设计我做交互程序，课程里做过 Unity 2D 与三维单体。下面按三段写，每段末尾说清哪些不是我做的。</p>
+      </div>
+
+      <!-- 主项目 -->
+      <div class="vr-project" data-in>
+        <figure class="vr-lead">
+          <img src="assets/img/vr-pie-hud.webp" width="1200" height="679" loading="lazy"
+               alt="六楼走廊视角的实机画面：储物柜前燃着橙色火焰，左上角任务面板列出五步疏散、第 2 步已打勾第 3 步高亮，底部提示待操作第 3 号房间的门">
+          <figcaption>打包工程跑起来的一局。左上任务面板走 5 步状态机，底部提示当前该碰哪个交互物。</figcaption>
+        </figure>
+
+        <ul class="spec vr-spec">
+          <li><b>项目</b><span>校园实训楼火灾逃生虚拟仿真漫游系统 · 团队毕业设计</span></li>
+          <li><b>我的岗</b><span>交互程序开发（纯蓝图，PC 键鼠第一人称）</span></li>
+          <li><b>引擎</b><span>UE 5.8.2，无 C++ 模块，全部蓝图</span></li>
+          <li><b>规模</b><span>21 个蓝图 · 26 个 UMG 控件 · 429 个资产 · 4 张地图</span></li>
+          <li><b>流程</b><span>5 步疏散，由报警器 / 灭火器 / 电源开关 / 防火门 / 集合点触发</span></li>
+          <li><b>交互</b><span>交互半径 200；低姿判定 = 相机高度 &lt; 120 cm 持续 1 秒</span></li>
+          <li><b>限时</b><span>判定值 120 秒</span></li>
+          <li><b>打包</b><span>869 MB，Windows exe 实机启动 6 次，日志 0 条 Fatal</span></li>
+        </ul>
+      </div>
+
+      <h3 class="sub-h">走一遍：五个步骤</h3>
+      <ol class="vr-flow" data-in>
+        <li>
+          <b>按下火灾报警按钮</b>
+          <span>靠近到交互半径内出现提示</span>
+        </li>
+        <li>
+          <b>抓取灭火器灭火</b>
+          <span>对准火点持续瞄准累积判定，演示时调到 1.5–2 秒</span>
+        </li>
+        <li>
+          <b>切断设备电源并关闭防火门</b>
+          <span>两个交互物连着同一步，界面提示当前缺哪个</span>
+        </li>
+        <li>
+          <b>低姿弯腰沿走廊疏散</b>
+          <span>相机低于 120 cm 并保持 1 秒才算过关</span>
+        </li>
+        <li>
+          <b>抵达室外安全集合点</b>
+          <span>踩进集合点的触发体积即完成</span>
+        </li>
+      </ol>
+
+      <div class="vr-figs" data-in>
+        <figure>
+          <img src="assets/img/vr-pie-step.webp" width="1200" height="679" loading="lazy"
+               alt="同一任务的另一处视角：楼梯口与走廊交界，任务面板仍停在切电源、关防火门这一步">
+          <figcaption>换一处视角，同一步骤状态机：第 3 步仍是当前步，其余未完成。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/img/vr-blueprint.webp" width="1300" height="878" loading="lazy"
+               alt="UE 蓝图事件图表：开始界面按钮被点击后，依次把输入模式设为仅游戏、显示鼠标光标、再把界面自身移出父级">
+          <figcaption>开始界面的接线：点开始 → 输入交回游戏 → 显示光标 → 界面自身移除。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/img/vr-scene.webp" width="1400" height="751" loading="lazy"
+               alt="UE 编辑器视口俯看六楼教室：成排储物柜、防火门、灭火器、地面集合点圆盘，交互物带坐标轴图标">
+          <figcaption>编辑器视口里的场景与交互物摆放（编辑器视口不渲染界面，这不是实机截图）。</figcaption>
+        </figure>
+      </div>
+
+      <aside class="vr-honest" aria-labelledby="honest-h" data-in>
+        <h4 id="honest-h">这个项目里，不是我做的 / 没做完的</h4>
+        <ul>
+          <li><b>是团队项目。</b>我做的是交互程序这一块：交互物判定、任务步骤、界面接线。3D 建模由组内另一位同学署名，交互设计文档在第三位同学的交付目录里——这两件不是我做的。</li>
+          <li><b>没有 VR 头显版本。</b>最终交付是 PC 键鼠第一人称。工程里 XR 插件全部关闭，受设备限制走的是桌面方案。专业对得上，交付形态不对，这点面试会被问。</li>
+          <li><b>评分系统与动态倒计时没做完。</b>界面上不显示，因为它们会显示错数字——README 里写的是「避免展示错误数据」。所以截图里的「02:00」「错误: 0」是静态文字，不是实时结算，别当成已完成的功能。</li>
+        </ul>
+        <p class="muted">把这三条写在页面上，比在面试里被问出来好。</p>
+      </aside>
+
+      <!-- 副项目 Unity -->
+      <div class="vr-sub" data-in>
+        <h3>副项目 · Unity 2D《小羊与小狼——特殊快递》</h3>
+        <p>课程期末作业，2D 横版闯关：小羊送快递，三关（迷雾森林 → 幽暗洞穴 → 发光菌林）。
+          8 个场景——开始界面、关卡选择、1–3 关、胜利、失败、设置。自制 C# 脚本 60 个约 1.23 万行，
+          另有 21 个编辑器工具脚本（关卡搭建走菜单项批量生成），星级与设置存在 PlayerPrefs 里。</p>
+
+        <div class="unity-grid">
+          <figure>
+            <img src="assets/img/unity-stage-shop.webp" width="1400" height="788" loading="lazy"
+                 alt="工程里的店铺场景关卡美术：横向卷轴的一排店铺门面与货架，2D 横版关卡底图">
+            <figcaption>店铺场景关卡的美术底图</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/img/unity-stage-mountain.webp" width="1400" height="788" loading="lazy"
+                 alt="工程里的山地关卡美术：起伏山坡与远景树林的 2D 横版关卡底图">
+            <figcaption>山地关卡的美术底图</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/img/unity-stage-night.webp" width="1400" height="800" loading="lazy"
+                 alt="工程里的夜晚关卡美术：夜色下的树林与地面，2D 横版关卡底图">
+            <figcaption>夜晚关卡的美术底图</figcaption>
+          </figure>
         </div>
-        <div>
-          <h3>软著材料生成</h3>
-          <p>源程序与软件说明书由脚本从代码与文档生成 docx / pdf 两版，页眉页脚与页码按登记要求排好。</p>
-        </div>
-        <div>
-          <h3>合规路线</h3>
-          <p>免费、无内购、无广告、无账号、无数据上报，绕开版号；软著登记按国内全名《长明：守灯廿一夜》提交，名字锁死不再改。</p>
-        </div>
+        <p class="muted small-note">这三张是工程内的关卡美术素材，不是运行截图。工程当时只在编辑器里跑通，没有打包 exe——这一条别当成已完成。</p>
+      </div>
+
+      <!-- 三维基础 -->
+      <div class="vr-sub" data-in>
+        <h3>三维基础 · 3ds Max 与 Blender</h3>
+        <p>3ds Max 里 14 个 <code>.max</code>：宝箱、地灯、木桌、桌椅、房屋，同一件东西按低模、高模、拆 UV 三档分开存（文件名就按这三档命名）。
+          Blender 里按三视图做一个低模人物，带 <code>.blend</code> 源文件与三视图。</p>
+
+        <figure class="vr-model">
+          <img src="assets/img/blender-char.webp" width="1400" height="975" loading="lazy"
+               alt="一张低模人物的三视图：正面、侧面、背面三个视图并排，用来对照比例建模">
+          <figcaption>三视图：正面 / 侧面 / 背面。建模时按它对齐比例，再在 Blender 里建低模。</figcaption>
+        </figure>
+        <p class="muted small-note">三维只到单体练习：一个道具、一个人物。没有走完整的游戏资产流程（烘焙法线、PBR 贴图、进引擎摆放）——投建模岗会被要求看这个，所以不写「精通」。</p>
       </div>
     </div>
   </section>
 
-  <!-- ========== 07 AI 协作 ========== -->
-  <section class="section" id="process">
+  <!-- ========== 06 怎么干完的 ========== -->
+  <section class="section" id="process" aria-labelledby="process-h">
     <div class="wrap">
       <div class="section-head" data-in>
-        <span class="no">07 / 协作流程</span>
-        <h2>六步，每一步都能验收</h2>
-        <p>和 AI 智能体协作的难点不是写代码，是每一环都有可验证的产物。</p>
+        <span class="no">06 / 怎么干完的</span>
+        <h2 id="process-h">AI 起草，我验收</h2>
+        <p>活是这么干完的：能自动化的交给 AI，跑不起来的不许写进页面。每一环都留一个能查的产物。</p>
       </div>
 
       <ol class="timeline" data-in>
         <li>
           <span class="tl-dot" aria-hidden="true"></span>
-          <b>设计</b>
-          <p>先定中心玩法与失败代价，再谈题材。</p>
-          <em>怎么验证：能否一句话说清「玩十秒和玩十分钟有什么不同」。</em>
+          <b>先定能验收的东西</b>
+          <p>不是「做个游戏」，是「网页里点开能玩的一局」或「能打包出 exe 的工程」。产物说不清就不开工。</p>
+          <em>怎么验证：一句话说清交付物长什么样、在哪儿跑。</em>
         </li>
         <li>
           <span class="tl-dot" aria-hidden="true"></span>
-          <b>原型</b>
-          <p>单文件可玩版，先跑通昼夜与守域。</p>
-          <em>怎么验证：无头浏览器跑完整局，抓不到异常。</em>
+          <b>AI 出草稿，我逐条对</b>
+          <p>代码、蓝图节点、文档先让 AI 起草，我一条条看它到底改了什么，看不懂的不收。</p>
+          <em>怎么验证：提交记录里能对上每次改了哪个文件。</em>
         </li>
         <li>
           <span class="tl-dot" aria-hidden="true"></span>
-          <b>数值</b>
-          <p>把五域产出与妖气阈值写成数据表，反复试。</p>
-          <em>怎么验证：按时间表自动操作跑多局，看还剩下多少油。</em>
+          <b>参数落到变量和表里</b>
+          <p>游戏侧是五域产出表；UE 侧是交互半径、低姿阈值、限时这些蓝图变量。调数值不改逻辑。</p>
+          <em>怎么验证：改一个数再跑一遍，行为跟着变。</em>
         </li>
         <li>
           <span class="tl-dot" aria-hidden="true"></span>
-          <b>代码美术</b>
-          <p>SVG / Canvas 按 slot 尺寸画，固定色板。</p>
-          <em>怎么验证：出一批固定尺寸截图，逐张看对齐与透明底。</em>
+          <b>编译 / 打包 / 实机跑</b>
+          <p>游戏跑无头浏览器抓运行时异常；UE 出包后直接在打包目录跑 exe，翻日志看关卡有没有加载、有没有 Fatal。</p>
+          <em>怎么验证：日志里能数出启动次数与错误条数。</em>
         </li>
         <li>
           <span class="tl-dot" aria-hidden="true"></span>
-          <b>多端打包</b>
-          <p>Web、APK、小游戏包同源生成。</p>
-          <em>怎么验证：各端实机打开，触屏操作完整走一遍。</em>
-        </li>
-        <li>
-          <span class="tl-dot" aria-hidden="true"></span>
-          <b>上架物料</b>
-          <p>图标、截图、封面、视频、文案按平台规格导出。</p>
-          <em>怎么验证：对着提交清单逐项勾，缺一项不提交。</em>
+          <b>截图对一遍再发</b>
+          <p>固定尺寸截图逐张看。画面对不上描述就改描述；改不动，就写「没做完」。</p>
+          <em>怎么验证：页面上的每张图都能说出它出自哪一步。</em>
         </li>
       </ol>
+
+      <p class="process-note">最后一道闸是人。AI 能出十倍量的东西，但「这个能不能跑」只有跑过的人知道。
+        所以这个页面上每个数字后面，都对应一次编译、一次打包或一次实机启动；对应不上的，我写成了「没做完」。</p>
     </div>
   </section>
 </main>
@@ -427,17 +517,18 @@
 <footer class="site-foot" id="contact">
   <div class="wrap">
     <div class="foot-row">
-      <span>舒庆涛 · AI 小游戏开发</span>
+      <span>舒庆涛 · 虚拟现实技术应用 · 2027 届</span>
       <a href="mailto:1701437081@qq.com">1701437081@qq.com</a>
       <a href="tel:+8618797836998">187 9783 6998</a>
       <span>四川 · 南充</span>
+      <span>可北京全职实习</span>
     </div>
     <div class="foot-row foot-links">
       <a href="resume.html">简历</a>
       <a href="play/changming.html" target="_blank" rel="noopener">直接玩《长明》</a>
       <a href="#top">回到顶部</a>
     </div>
-    <p class="muted foot-note">本站无外部字体、无统计脚本、无 Cookie。游戏画面与图标均为代码绘制。</p>
+    <p class="muted foot-note">本站无外部字体、无统计脚本、无 Cookie。页面里的图来自各工程截图或工程内素材，图上标了它出自哪一步、是不是实机。</p>
   </div>
 </footer>
 
