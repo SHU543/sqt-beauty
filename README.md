@@ -4,8 +4,9 @@
 
 ## 定位
 
-大专 2027 届在读（虚拟现实技术应用），找**实习**。两个方向并列，不再只押 AI 小游戏：
+大专 2027 届在读（虚拟现实技术应用），找**实习**。三个方向并列：
 
+- **视频剪辑**（主投方向，2026-12 起）：Premiere Pro / 剪映 / Audition / Photoshop；剪辑作品页 `edit.html` 收四支成片（《建军大业》宣传片、《夏洛特烦恼》翻拍、《SHORTCUTS》快捷键动效、《沉默难鸣》），每部有单独详情页 `edit-*.html`
 - **AI 小游戏**：《长明：守灯廿一夜》，单文件 H5，点开就能玩
 - **虚拟现实技术应用**：UE5 纯蓝图疏散演练（团队，本人做交互程序）、Unity 2D 课程项目、Max/Blender 三维基础
 
@@ -15,16 +16,24 @@
 
 ```
 site/
-├── index.html              作品集：两个入口 + 游戏试玩 + VR 段 + 流程
-├── resume.html             简历：STAR 结构，A4 可打印
+├── index.html              作品集：三个入口 + 游戏试玩 + VR 段 + 流程
+├── edit.html               剪辑作品列表：四支成片卡片，点详情页
+├── edit-jianjun.html       《建军大业》影视宣传片详情
+├── edit-xialuo.html        《夏洛特烦恼》经典片段翻拍详情
+├── edit-shortcuts.html     SHORTCUTS 快捷键动效详情
+├── edit-chenmo.html        《沉默难鸣》校园心理科普短片详情
+├── resume.html             剪辑版简历：A4 可打印
 ├── css/base.css            共用设计系统：色板变量、按钮、卡片、导航、手机框、打印
-├── css/portfolio.css       作品集版式（entry- / vr- / unity- 前缀为本次新增）
-├── css/resume.css          简历版式（intent- / star / proj-note 为本次新增）
+├── css/portfolio.css       作品集版式（entry- / vr- / unity- 前缀）
+├── css/resume.css          简历版式（intent- / star / proj-note / proj-shot）
+├── css/edit.css            剪辑作品列表与详情页版式
 ├── play/changming.html     《长明》单文件游戏（约 200 KB，零外部请求）
-├── assets/img/             游戏截图 4 + VR 实机/编辑器 6 + Unity 关卡美术 3 + 建模 1
-├── assets/video/           竖屏实机录屏 3.2 MB（preload=none）
-└── assets/                 舒庆涛-虚拟现实与游戏开发-简历.docx / .pdf
+├── assets/img/             游戏截图 4 + VR 实机/编辑器 6 + Unity 关卡美术 3 + 建模 1 + 剪辑截图 edit-*
+├── assets/video/           竖屏实机录屏 3.2 MB + 四支剪辑成片网页版 edit-*.mp4
+└── assets/                 舒庆涛-视频剪辑-简历.docx / .pdf（剪辑岗）
 ```
+
+> 剪辑岗文件名：`edit*.html`、`edit-*.webp`、`edit-*.mp4`；部署脚本 `deploy.sh` 已同步 `edit-*.html`。
 
 ## 素材怎么来的（别手改，重跑脚本）
 
@@ -37,13 +46,24 @@ site/
 | `play/changming.html` | 游戏工程构建产物 | `node _build/sync-game.mjs` |
 | `assets/*.docx|*.pdf` | `_build/make_resume_docx.py` 生成 docx，再用 Word COM 导 PDF | 见下 |
 
-生成简历 PDF：
+| `assets/img/edit-*.webp` | 四支原片按时间点抽帧 | `_build/make_edit_images.py` |
+| `assets/video/edit-*.mp4` | 原片 4K/2.5K/720p 转 1280×720 / 30 fps H.264（CRF 27）；SHORTCUTS 原片直拷 | ffmpeg（2026-12-21 转） |
+| `assets/resume-shots/*.jpg` | 从四支成片抽的封面帧（800 宽），供 Word 简历嵌入 | `_build/make_edit_images.py` |
+| `assets/舒庆涛-视频剪辑-简历.docx` | 剪辑岗 2 页 A4 简历（含 4 张成片截图） | `_build/make_resume_edit_docx.py` |
+
+生成剪辑岗简历 PDF：
 
 ```bash
-python _build/make_resume_docx.py          # 出 docx（2 页 A4）
+python _build/make_resume_edit_docx.py      # 出 docx（2 页 A4），再用 Word COM 导出 PDF
 ```
 
-再用 Word 打开另存为 PDF，或 PowerShell 调 Word COM 的 `SaveAs2($dst, 17)`。
+旧版 `make_resume_docx.py` 输出的是虚拟现实/游戏方向，保留作历史版本，不再被页面引用。
+
+各作品的事实口径（截图与成片可证）：
+- 《建军大业》个人制作，片尾署名“宣传片制作人 舒庆涛 20242099”；原片 2560×1440 / 60 fps。
+- 《夏洛特烦恼》为视听语言期末**小组作业**（片尾署名 25 级虚拟四班 10 人），网页与简历写“参与剪辑与后期包装”，不写独立完成。
+- 《沉默难鸣》为团队作品：**报名表与片尾署名里舒庆涛是导演 / 拍摄，剪辑是王兆晗、刘圆**——页面和简历都如实标注，不能写成他剪辑。
+- 《SHORTCUTS》是临摹练习，画面设计出自 GUI ESP（片尾 www.guiesp.com），只作为节奏练习展示，不主张画面原创。
 
 > PIE 截图裁掉了 UE 顶部菜单栏（`make_vr_images.py` 里的 crop 参数），底部编辑器状态栏保留——它在视觉上能证明「这是真的在引擎里跑的画面」。编辑器视口的图（`vr-scene.webp`、`vr-assembly.webp`）图注必须写明「不是实机截图」。
 
@@ -72,4 +92,4 @@ python _build/make_resume_docx.py          # 出 docx（2 页 A4）
 - 系统代理会让 `git push` 返回 403，`deploy.sh` 已内置清空 `http_proxy/https_proxy`
 - 仓库历史里有一次提交带了 78 MB 视频，完整 `clone/fetch` 会断线；`deploy.sh` 用 `--filter=blob:none` 的 partial clone
 - `CNAME`（sqt.beauty）必须留在仓库根，整树替换时脚本会从旧提交里取回；丢了自定义域名会失效
-- `deploy.sh` 会同步 `index.html`、`resume.html`、`css/`、`assets/`、`play/`，其余文件不带
+- `deploy.sh` 会同步 `index.html`、`resume.html`、`edit-*.html`、`css/`、`assets/`、`play/`，其余文件不带

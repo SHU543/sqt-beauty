@@ -328,6 +328,19 @@ code {
 
 .side-foot-p { margin: 0; font-size: 13px; line-height: 1.75; color: var(--fg-2); }
 
+/* ---------- 剪辑版简历：作品截图 ---------- */
+.proj-shot { margin: 12px 0 0; }
+.proj-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #000;
+}
+.proj-shot figcaption { margin-top: 6px; font-size: 12px; line-height: 1.6; color: var(--fg-3); }
+.proj-shot + .proj-list { margin-top: 8px; }
+
 /* ---------- 页脚 ---------- */
 .site-foot { margin-top: 8px; }
 
@@ -435,4 +448,8 @@ code {
   .site-foot { padding: 5pt 0 0; font-size: 7.6pt; border-top: 1px solid #ccc; }
   .foot-row { gap: 3pt 9pt; }
   .site-foot a { border: 0; }
+
+  .proj-shot { margin-top: 4pt; break-inside: avoid; page-break-inside: avoid; }
+  .proj-shot img { border-color: #ccc; }
+  .proj-shot figcaption { font-size: 7.4pt; margin-top: 2pt; }
 }
