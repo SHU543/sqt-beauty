@@ -22,13 +22,13 @@ site/
 ├── edit-xialuo.html        《夏洛特烦恼》经典片段翻拍详情
 ├── edit-shortcuts.html     SHORTCUTS 快捷键动效详情
 ├── edit-chenmo.html        《沉默难鸣》校园心理科普短片详情
-├── resume.html             剪辑版简历：A4 可打印
+├── resume.html             剪辑版简历（右上角带证件照）：A4 可打印
 ├── css/base.css            共用设计系统：色板变量、按钮、卡片、导航、手机框、打印
 ├── css/portfolio.css       作品集版式（entry- / vr- / unity- 前缀）
-├── css/resume.css          简历版式（intent- / star / proj-note / proj-shot）
+├── css/resume.css          简历版式（intent- / star / proj-note / proj-shot / resume-photo）
 ├── css/edit.css            剪辑作品列表与详情页版式
 ├── play/changming.html     《长明》单文件游戏（约 200 KB，零外部请求）
-├── assets/img/             游戏截图 4 + VR 实机/编辑器 6 + Unity 关卡美术 3 + 建模 1 + 剪辑截图 edit-*
+├── assets/img/             游戏截图 4 + VR 实机/编辑器 6 + Unity 关卡美术 3 + 建模 1 + 剪辑截图 edit-* + 证件照 resume-photo.webp
 ├── assets/video/           竖屏实机录屏 3.2 MB + 四支剪辑成片网页版 edit-*.mp4
 └── assets/                 舒庆涛-视频剪辑-简历.docx / .pdf（剪辑岗）
 ```
@@ -46,18 +46,19 @@ site/
 | `play/changming.html` | 游戏工程构建产物 | `node _build/sync-game.mjs` |
 | `assets/*.docx|*.pdf` | `_build/make_resume_docx.py` 生成 docx，再用 Word COM 导 PDF | 见下 |
 
-| `assets/img/edit-*.webp` | 四支原片按时间点抽帧 | `_build/make_edit_images.py` |
+| `assets/img/edit-*.webp` | 《建军大业》《SHORTCUTS》从原片抽帧；《夏洛特烦恼》《沉默难鸣》用 2026-12-21 指定的单张画面（`_build/edit-shots/`），文件名为 `edit-*-title.webp` | `_build/make_edit_images.py` |
 | `assets/video/edit-*.mp4` | 原片 4K/2.5K/720p 转 1280×720 / 30 fps H.264（CRF 27）；SHORTCUTS 原片直拷 | ffmpeg（2026-12-21 转） |
 | `assets/resume-shots/*.jpg` | 从四支成片抽的封面帧（800 宽），供 Word 简历嵌入 | `_build/make_edit_images.py` |
-| `assets/舒庆涛-视频剪辑-简历.docx` | 剪辑岗 2 页 A4 简历（含 4 张成片截图） | `_build/make_resume_edit_docx.py` |
+| `assets/舒庆涛-视频剪辑-简历.docx` | 剪辑岗 3 页 A4 简历：按 `E:\xwechat_files\...\2026-12\舒庆涛-个人简历.docx` 的版式（右上证件照、灰色图标章节、STAR 项目、页码），第 3 页是 2×2 剪辑作品截图 | `_build/make_resume_template.py`（母版 `_build/ref-resume/ref.docx`，照片 `_build/ref-resume/image9.jpg`） |
+| `assets/img/resume-photo.webp` | 同上母版里的证件照 image9.jpg（1280×1706），缩到 640×853 | `_build/make_resume_photo.py` |
 
 生成剪辑岗简历 PDF：
 
 ```bash
-python _build/make_resume_edit_docx.py      # 出 docx（2 页 A4），再用 Word COM 导出 PDF
+python _build/make_resume_template.py       # 出 docx（3 页 A4：参考版式 2 页 + 剪辑作品截图页），再用 Word COM 导出同路径 PDF
 ```
 
-旧版 `make_resume_docx.py` 输出的是虚拟现实/游戏方向，保留作历史版本，不再被页面引用。
+> 2026-12-21 晚：简历从上一版自排的 2 页双栏截图版（`make_resume_edit_docx.py`，保留可查）换成与参考 `舒庆涛-个人简历.docx` 一致的版式，并带回右上角证件照；内容仍为剪辑岗（个人制作《建军大业》/小组翻拍/临摹练习/团队《沉默难鸣》+ 自我评价）。换版时压短了每段文字，四支作品 + 自我评价正好在 A4 第 2 页内，截图放在段前分页的第 3 页（不要用 `add_page_break()`，第二页写满后会多出一张空白页）。简历网页 `resume.html` 抬头也加了同一张证件照 `resume-photo.webp`。
 
 各作品的事实口径（截图与成片可证）：
 - 《建军大业》个人制作，片尾署名“宣传片制作人 舒庆涛 20242099”；原片 2560×1440 / 60 fps。
