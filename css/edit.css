@@ -239,6 +239,9 @@
   background: #000;
 }
 .fig-strip figcaption { margin-top: 7px; font-size: 12px; line-height: 1.6; color: var(--fg-3); }
+.fig-strip.fig-solo { display: block; }
+.fig-strip.fig-solo figure { max-width: 880px; }
+.fig-strip.fig-solo img { aspect-ratio: auto; height: auto; object-fit: contain; }
 
 .pager {
   display: flex;
